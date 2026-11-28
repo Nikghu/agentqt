@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
+> v1.10.0: MD-BKT-001.020.M04/.M02 — IBKR first trade date (SRD-BKT-001.020, ISS-BKT-0005).
 > v1.9.0: MD-BKT-001.005.M03 `plan()` starts daily-only symbols `DAILY_ONLY_LEAD` (100 days) early; app adds RSP and sector ETFs (SRD-BKT-001.018).
 > v1.8.0: MD-BKT-001.017.M02/.M04 — floors from listed-late daily data only (SRD-BKT-001.017, ISS-BKT-0002).
 > v1.7.0: `service.py` (MD-BKT-002.008.M05) `_data_check()`, `_common_span()`, `Estimate.data_span` (SRD-BKT-002.088).
@@ -30,6 +31,8 @@
 | MD-BKT-001.006.M04 | SRD-BKT-001.006 | `us_swing/src/us_swing/backtest/downloader.py` | Run jobs against TWS with pacing, retry and stop | `BacktestDownloader`, `request_stop()`, `progress`, `completed` | `store`, `planner`, `broker.pacing`, `ib_insync` | Yes (`QThread` + asyncio) |
 | MD-BKT-001.017.M04 | SRD-BKT-001.017 | `us_swing/src/us_swing/backtest/downloader.py` | Floor only from listed-late daily data | `_update_floor()` | `store` | No |
 | MD-BKT-001.017.M02 | SRD-BKT-001.017 | `us_swing/src/us_swing/backtest/settings.py` | Floors saved under `listed`; old `floors` key not read | `DownloadState.load()`, `save()` | — | No |
+| MD-BKT-001.020.M04 | SRD-BKT-001.020 | `us_swing/src/us_swing/backtest/downloader.py` | Ask and save the first trade date; skip jobs before it | `_first_trade()`, `_below_floor()`, `run_jobs()` | `ib_insync` | No |
+| MD-BKT-001.020.M02 | SRD-BKT-001.020 | `us_swing/src/us_swing/backtest/settings.py` | First trade dates saved under `first_trade` | `DownloadState.load()`, `save()` | — | No |
 | MD-BKT-001.009.M05 | SRD-BKT-001.009 | `us_swing/src/us_swing/backtest/schedule.py` | Decide when auto delta is due | `delta_due()` | `settings` | No |
 
 ## FO-BKT-002 — Backtest Engine (Phase 0 and 1)

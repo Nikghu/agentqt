@@ -5,6 +5,7 @@
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.151.0: SRD-GUI-030.014 added and approved by user 2026-11-28 (chat) — late-listed stocks complete from their IBKR first trade date (ISS-BKT-0005).
 > v2.150.0: SRD-GUI-031.097, SRD-GUI-013.025 and SRD-GUI-006.024 added and approved by user 2026-11-28 (chat) — Grow with P&L tick boxes.
 > v2.149.0: SRD-GUI-031.096 added and approved by user 2026-11-28 (chat) — Cumulative P&L % and Sector in the Trade list.
 > v2.148.0: SRD-GUI-031.095 added and approved by user 2026-11-27 (chat) — Total P&L column in the Trade list.
@@ -736,6 +737,7 @@
 | SRD-GUI-030.011 | FO-GUI-030 | Must | The Universe table marks a stock as partial, with a warning icon and amber BT dates, when its 3m candles start more than 7 days after the Backtest Data start, end before the range end, or have missing days. | backtest store, Backtest Data range, gap days | `partial` status | Approved by user 2026-11-04 (ISS-BKT-0002); reopened 2026-11-23: `late` became `partial` with gap days (ISS-BKT-0003) | Implemented |
 | SRD-GUI-030.012 | FO-GUI-030 | Should | During a backtest download, each stock's Universe row updates when that stock is done, and the top line shows how many stocks are complete, partial and not downloaded. | progress symbol, one stock's coverage | updated row, "N complete · N partial · N not downloaded" | Approved by user 2026-11-04; only that row changes, no full reload; full reload at the end; reopened 2026-11-23: top line text | Implemented |
 | SRD-GUI-030.013 | FO-GUI-030 | Should | The Universe table also lists SPY, RSP and the 11 sector ETFs after the stocks, with sector "ETF" and a daily-candle backtest status. | daily-only coverage | ETF rows | Approved by user 2026-11-27 (chat); no fill tick box; not in the stock counts | Implemented |
+| SRD-GUI-030.014 | FO-GUI-030 | Must | The Universe table counts a stock as complete when its 3m candles start at its IBKR first trade date, not only at the Backtest Data start. | first trade date, backtest store | `ok` status for late-listed stocks | Approved by user 2026-11-28 (chat, ISS-BKT-0005); a saved floor alone still does not count | Implemented |
 
 ## FO-GUI-031 — Backtest Workspace
 

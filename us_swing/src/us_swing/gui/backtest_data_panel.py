@@ -11,7 +11,6 @@ from __future__ import annotations
 import datetime
 import math
 import time
-from collections import deque
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -49,9 +48,6 @@ _SP500_SIZE = 503
 _STATS_REFRESH_S = 15.0   # stats re-read while a download runs
 _SECONDS_1D = 1.0   # measured on TWS: one 1d request per stock
 _SECONDS_3M = 25.0  # measured on TWS: one 3-month 3m request (parallel requests time out)
-_SECONDS = {"1d": _SECONDS_1D, "3m": _SECONDS_3M}
-_PACE_MIN_REQUESTS = 5  # requests done in this run before the measured speed is used
-_PACE_WINDOW = 30  # speed is measured over the last 30 requests, so old slow spells drop out
 _EMPTY = BacktestStats(0, 0, 0, None, None, 0, None)
 _BUILT_NOTE = "15-minute, 30-minute and weekly candles are built from these"
 
@@ -154,7 +150,6 @@ class BacktestDataPanel(QWidget):
         self._running = svc.is_backtest_running()
         self._stats_asked = 0.0
         self._progress: dict[str, tuple[int, int]] = {}
-        self._pace_from: dict[str, deque[tuple[float, int]]] = {}
         self._tf_now = ""
         self._symbol = ""
         self.state = "empty"
@@ -374,7 +369,6 @@ class BacktestDataPanel(QWidget):
             return
         self._running = True
         self._progress[tf] = (done, total)
-        self._pace_from.setdefault(tf, deque(maxlen=_PACE_WINDOW)).append((time.monotonic(), done))
         self._tf_now = tf
         self._symbol = symbol
         if time.monotonic() - self._stats_asked >= _STATS_REFRESH_S:
@@ -385,7 +379,6 @@ class BacktestDataPanel(QWidget):
     def _on_finished(self, _ok: bool, message: str) -> None:
         self._running = False
         self._progress = {}
-        self._pace_from = {}
         self._tf_now = ""
         self._hint.setText(message)
         self._render()
@@ -405,7 +398,6 @@ class BacktestDataPanel(QWidget):
         self._running = True
         stats = self._stats
         self._progress = {"1d": (0, stats.missing_1d), "3m": (0, stats.missing_3m)} if stats else {}
-        self._pace_from = {}
         self._tf_now = ""
         self._hint.setText("")
         self._render()
@@ -465,25 +457,15 @@ class BacktestDataPanel(QWidget):
             return "All candles saved"
         return f"{' and '.join(names)} candles missing for {_stocks(stats.short_stocks)}"
 
-    def _seconds_each(self, tf: str, done: int) -> float:
-        """Measured seconds per recent request; the fixed guess until a few are done."""
-        samples = self._pace_from.get(tf)
-        start = samples[0] if samples else None
-        if start is None or done - start[1] < _PACE_MIN_REQUESTS:
-            return _SECONDS[tf]
-        return (time.monotonic() - start[0]) / (done - start[1])
-
     def _render_progress(self, missing: int) -> None:
         self._bar.setVisible(self._running)
         if self._running:
             done = sum(d for d, _t in self._progress.values())
             total = sum(t for _d, t in self._progress.values())
-            left = sum((t - d) * self._seconds_each(tf, d) for tf, (d, t) in self._progress.items())
             percent = done * 100 // total if total else 0
             self._bar.setValue(percent)
             parts = [f"{percent}% done"] if total else []
             parts += [self._symbol] if self._symbol else []
-            parts += [f"about {_duration(left)} left"] if total else []
             self._info.setText(" · ".join(parts))
         elif self._range_changed():
             self._info.setText("Range changed · not saved yet")

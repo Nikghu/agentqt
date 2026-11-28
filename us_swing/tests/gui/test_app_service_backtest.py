@@ -138,6 +138,41 @@ def test_universe_coverage_partial_ignores_floor(svc: Any) -> None:
     assert cov["NEWCO"][2] == "partial"
 
 
+def test_universe_listed_late_complete_from_first_trade(svc: Any) -> None:
+    """UT-GUI-030.014.M02.T01: 3m candles from IBKR's first trade date are complete; without
+    that date the same stock is partial (ISS-BKT-0005)."""
+    from us_swing.gui.app_service import _compute_last_trading_day
+
+    last = _compute_last_trading_day()
+    svc._sp500 = [Sp500Record(s, s, s, "Tech") for s in ("PLTR", "NEWCO")]
+    store = svc._bkt_store
+    BacktestDataSettings(start_date=date(2020, 1, 1)).save(store.root)
+    DownloadState(first_trade={"PLTR": date(2020, 9, 30)}).save(store.root)
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    for symbol in ("PLTR", "NEWCO"):
+        store.save(symbol, "3m", pd.concat([_bars("2020-09-30 15:00"),
+                                            _bars(f"{last} 15:00")]), now)
+
+    cov = svc.get_backtest_symbol_coverage()
+
+    assert cov["PLTR"] == ("2020-09-30", last.isoformat(), "ok")
+    assert cov["NEWCO"][2] == "partial"
+
+
+def test_plan_starts_at_first_trade(svc: Any) -> None:
+    """UT-GUI-030.014.M02.T02: The download plan asks nothing before a stock's first trade
+    date, even when Fill selected cleared its listing date (ISS-BKT-0005)."""
+    store = svc._bkt_store
+    BacktestDataSettings(start_date=date(2020, 1, 1)).save(store.root)
+    DownloadState(first_trade={"PLTR": date(2020, 9, 30), "AAPL": date(1980, 12, 12)}
+                  ).save(store.root)
+
+    jobs = svc._backtest_plan(["PLTR", "AAPL"], delta=False)()
+
+    assert min(j.start for j in jobs if j.symbol == "PLTR") == date(2020, 9, 30)
+    assert min(j.start for j in jobs if j.symbol == "AAPL") <= date(2020, 1, 2)
+
+
 def test_missing_3m_day_is_partial(svc: Any) -> None:
     """UT-GUI-030.011.M02.T02: A stock covering the range but missing a 3m day inside it is
     partial, and the day is listed (ISS-BKT-0003)."""

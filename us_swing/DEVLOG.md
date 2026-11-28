@@ -2,6 +2,19 @@
 
 ---
 
+## [20261128] BKT + GUI — ISS-BKT-0005 late-listed stocks: IBKR first trade date
+
+- Type: Bugfix
+- FO(s): FO-BKT-001, FO-GUI-030
+- RN: RN-BKT-1.20.0-20261128
+- Artifacts updated: SRD (BKT-001.020, GUI-030.014), MD, UTCD, TRACE (BKT, GUI), ISS-BKT-0005, Code (backtest/downloader.py, backtest/settings.py, gui/app_service.py), Tests, RN, CONTEXT, DEVLOG, TODO T275
+- Decisions: use IBKR head timestamp (trustworthy) instead of saved floors (ISS-BKT-0003 fake floors); asked once per stock in full runs only; Fill selected still clears floors but keeps first trade dates
+- Findings: saved backtests re-run identical on current code; TXT/TYL missing 3m 2024-11-04 → 2026-10-06 because IBKR SMART has no intraday data there — NYSE has it; filled offline from NYSE (about 62,000 3m bars each, 0 gap days left)
+- Also: Backtest data progress line no longer shows "about … left" (user: mostly wrong); speed-measure code removed; UT-GUI-030.006.M01.T04–T05 removed
+- Also: Leading sectors Period default 1 week (was 1 month), SRD-BKT-002.094 note updated (user asked); test_backtest_workspace.py random crash also on main (T276)
+
+---
+
 ## [20261128] BKT + EXE + GUI — Grow with P&L (backtest, live, paper), Step 3 memory fix, Cumulative P&L columns, VS Code tick fill
 
 - Type: Feature + Bugfix

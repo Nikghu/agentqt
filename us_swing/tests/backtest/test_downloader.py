@@ -29,11 +29,18 @@ Handler = Callable[[str, str], list[_Bar]]
 
 
 class _FakeIB:
-    def __init__(self, handler: Handler, delay: float = 0.0, ib_timeout: float = 60.0) -> None:
+    def __init__(self, handler: Handler, delay: float = 0.0, ib_timeout: float = 60.0,
+                 heads: dict[str, datetime] | None = None) -> None:
         self.handler = handler
         self.delay = delay
         self.ib_timeout = ib_timeout
+        self.heads = heads or {}
         self.calls: list[tuple[str, str]] = []
+        self.head_calls: list[str] = []
+
+    async def reqHeadTimeStampAsync(self, contract: Any, **_: Any) -> datetime | list[Any]:
+        self.head_calls.append(contract.symbol)
+        return self.heads.get(contract.symbol, [])
 
     async def reqHistoricalDataAsync(self, contract: Any, **kwargs: Any) -> list[_Bar]:
         self.calls.append((contract.symbol, kwargs["durationStr"]))
@@ -161,3 +168,38 @@ def test_stopped_run_not_reported_complete(tmp_path: Path) -> None:
         return _daily(symbol, bar_size)
 
     assert asyncio.run(dl.run_jobs(_FakeIB(handler))) == (False, "Stopped")
+
+
+def test_first_trade_saved_and_older_jobs_skipped(tmp_path: Path) -> None:
+    """UT-BKT-001.020.M04.T01: IBKR's first trade date is asked once and saved; a request that
+    ends before it is not sent (ISS-BKT-0005)."""
+    jobs = [Job("PLTR", "3m", date(2020, 10, 1), date(2020, 12, 31), "3 M"),
+            Job("PLTR", "3m", date(2020, 7, 1), date(2020, 9, 29), "3 M"),
+            Job("PLTR", "3m", date(2020, 4, 1), date(2020, 6, 30), "3 M")]
+    ib = _FakeIB(lambda s, b: [], heads={"PLTR": datetime(2020, 9, 30, 13, 30,
+                                                          tzinfo=timezone.utc)})
+
+    asyncio.run(_downloader(tmp_path, jobs).run_jobs(ib))
+
+    assert ib.head_calls == ["PLTR"]
+    assert ib.calls == [("PLTR", "3 M")]
+    assert DownloadState.load(tmp_path).first_trade == {"PLTR": date(2020, 9, 30)}
+
+
+def test_no_first_trade_answer_keeps_jobs(tmp_path: Path) -> None:
+    """UT-BKT-001.020.M04.T02: No first trade answer saves nothing and sends every job; a
+    delta run does not ask (ISS-BKT-0005)."""
+    jobs = [Job("AAPL", "3m", date(2020, 7, 1), date(2020, 9, 29), "3 M"),
+            Job("AAPL", "3m", date(2020, 4, 1), date(2020, 6, 30), "3 M")]
+    ib = _FakeIB(lambda s, b: [])
+
+    asyncio.run(_downloader(tmp_path, jobs).run_jobs(ib))
+
+    assert ib.head_calls == ["AAPL"] and len(ib.calls) == 2
+    assert DownloadState.load(tmp_path).first_trade == {}
+
+    delta_ib = _FakeIB(lambda s, b: [])
+    delta = BacktestDownloader(jobs, BacktestStore(tmp_path), pacing=PacingQueue(limit=1000),
+                               retry_wait_s=0.0, timeout_s=5.0, delta=True)
+    asyncio.run(delta.run_jobs(delta_ib))
+    assert delta_ib.head_calls == []

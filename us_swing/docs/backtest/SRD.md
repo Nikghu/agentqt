@@ -8,6 +8,7 @@
 **Project:** US Swing Trading System
 
 
+> v1.24.0: SRD-BKT-001.020 added and approved by user 2026-11-28 (chat) — IBKR first trade date stops pre-listing requests (ISS-BKT-0005).
 > v1.27.0: SRD-BKT-002.098–.099 added and approved by user 2026-11-28 (chat) — Grow with P&L (closed trades only) in the backtest.
 > v1.26.0: SRD-BKT-002.096–.097 added and approved by user 2026-11-27 (chat) — fair benchmark from the Added date, Edge numbers.
 > v1.25.0: SRD-BKT-002.093–.095 added and approved by user 2026-11-27 (chat) — Leading sectors backtest option (T253).
@@ -58,6 +59,7 @@
 | SRD-BKT-001.017 | FO-BKT-001 | Must | A stock's floor is set only when its daily data starts after the start date; an empty 3m answer sets no floor and is asked again next run. | 1d and 3m answers | floor per listed-late stock | Approved by user 2026-11-04 (ISS-BKT-0002); old 3m floors dropped on load | Implemented |
 | SRD-BKT-001.018 | FO-BKT-001 | Must | Download and delta also fetch daily candles for RSP and the 11 sector ETFs, and all daily-only symbols start 100 days before the start date. | S&P 500 list | RSP, sector ETF and SPY 1d in the store | Approved by user 2026-11-25 (chat); data for leading-sector ranking; no 3m | Implemented |
 | SRD-BKT-001.019 | FO-BKT-001 | Must | Every download, delta and fill asks for SPY, RSP and the sector ETFs before any S&P 500 stock. | job list | daily-only jobs first | Approved by user 2026-11-27 (chat); a paused download still has the index data | Implemented |
+| SRD-BKT-001.020 | FO-BKT-001 | Must | A full download asks IBKR once for each stock's first trade date, saves it, and never sends a request that ends before that date. | head timestamp per stock | `first_trade` in state.json; no pre-listing requests | Approved by user 2026-11-28 (chat, ISS-BKT-0005); delta runs do not ask; Fill selected keeps it | Implemented |
 
 ## FO-BKT-002 — Backtest Engine (Phase 0 · Foundation)
 
@@ -173,7 +175,7 @@
 | SRD-BKT-002.091 | FO-BKT-002 | Must | Step 1 days are the run stocks' own 1d dates inside the period; SPY data never sets or cuts the days. | store, period, stocks | days | Approved by user 2026-11-27 (chat: only S&P 500 stocks are traded); SPY stays only for the RS rule; replaces the day source of SRD-BKT-002.010 | Implemented |
 | SRD-BKT-002.092 | FO-BKT-002 | Must | In S&P 500 and sector runs, a stock's entry signal on a day before its S&P 500 Added date is skipped (not_in_index_yet). | Added dates, entry signals | skip row in the decision log | Approved by user 2026-11-27 (chat); always on; typed-names runs not filtered; empty Added date always allowed; saved runs unchanged | Implemented |
 | SRD-BKT-002.093 | FO-BKT-002 | Should | With Leading sectors on, a long entry is skipped (sector_not_leading) unless the stock's sector is in the day's top N sectors against RSP, and a short entry is skipped (sector_not_weak) unless it is in the bottom N. | sector ETF and RSP daily closes, stock sectors | skip row in the decision log | Approved by user 2026-11-27 (chat, weak sectors for shorts added); ranking uses closes up to the previous trading day over the chosen range; Must beat RSP keeps longs to sectors above RSP and shorts to sectors below it; open trades untouched; all universe modes; unknown sector or a day with no ranking is allowed | Implemented |
-| SRD-BKT-002.094 | FO-BKT-002 | Should | The run plan holds the Leading sectors setting: on or off, Top N (1–11), range 1W, 1M or 3M, and Must beat RSP. | setup values | plan JSON | Approved by user 2026-11-27 (chat); default off, Top 3, 1M, Must beat RSP on; one N and range for longs and shorts; plans saved before this load with it off | Implemented |
+| SRD-BKT-002.094 | FO-BKT-002 | Should | The run plan holds the Leading sectors setting: on or off, Top N (1–11), range 1W, 1M or 3M, and Must beat RSP. | setup values | plan JSON | Approved by user 2026-11-27 (chat); default off, Top 3, 1W (was 1M; user changed 2026-11-28), Must beat RSP on; one N and range for longs and shorts; plans saved before this load with it off | Implemented |
 | SRD-BKT-002.095 | FO-BKT-002 | Should | With Leading sectors on, Estimate and Run refuse when RSP or any of the 11 sector ETFs has no saved daily data. | Backtest Data | plain error | Approved by user 2026-11-27 (chat); the message names the missing symbols | Implemented |
 | SRD-BKT-002.096 | FO-BKT-002 | Must | In S&P 500 and sector runs, the equal-weight benchmark counts a stock's daily return only from its S&P 500 Added date. | Added dates, 1d closes | benchmark line | Approved by user 2026-11-27 (chat); same rule as SRD-BKT-002.092; empty Added date counts from the first day | Implemented |
 | SRD-BKT-002.097 | FO-BKT-002 | Should | The report adds three stats: Same stocks return, Same stocks worst drop, and Edge (strategy return minus Same stocks return). | daily equity, benchmark | stats | Approved by user 2026-11-27 (chat); empty when there is no benchmark | Implemented |

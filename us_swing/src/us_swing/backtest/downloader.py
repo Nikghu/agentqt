@@ -92,11 +92,16 @@ class BacktestDownloader(QThread):
         state.failed = []
         totals = Counter(job.tf for job in jobs)
         done: Counter[str] = Counter()
+        asked: set[str] = set()
         for job in jobs:
             if self._stop:
                 _log.info("[Backtest] Download paused")
                 state.save(self._store.root)
                 return False, "Stopped"
+            if not self._delta and job.symbol not in state.first_trade.keys() | asked:
+                asked.add(job.symbol)
+                if (first := await self._first_trade(ib, job.symbol)) is not None:
+                    state.first_trade[job.symbol] = first
             if job.symbol not in state.failed and not self._below_floor(job, state):
                 await self._run_job(ib, job, state)
             done[job.tf] += 1
@@ -189,6 +194,23 @@ class BacktestDownloader(QThread):
             raise asyncio.TimeoutError
         return list(result)
 
+    async def _first_trade(self, ib: Any, symbol: str) -> date | None:
+        """IBKR's first trade date for ``symbol``; None when TWS gives no answer."""
+        from ib_insync import Stock
+
+        if self._pacing is not None:
+            await self._pacing.acquire()
+        try:
+            head = await asyncio.wait_for(ib.reqHeadTimeStampAsync(
+                Stock(symbol, "SMART", "USD"), whatToShow="TRADES", useRTH=True, formatDate=2,
+            ), self._timeout_s)
+        except Exception:  # noqa: BLE001
+            _log.debug("[Backtest] No first trade date from TWS for %s", symbol)
+            return None
+        if not isinstance(head, datetime):
+            return None
+        return head.astimezone(_ET).date() if head.tzinfo else head.date()
+
     def _update_floor(self, job: Job, state: DownloadState) -> None:
         """Save a floor only for a stock listed late; an empty 3m answer is asked again."""
         if job.tf != "1d":
@@ -200,6 +222,9 @@ class BacktestDownloader(QThread):
 
     @staticmethod
     def _below_floor(job: Job, state: DownloadState) -> bool:
+        first = state.first_trade.get(job.symbol)
+        if first is not None and job.end < first:
+            return True
         floor = state.floors.get(job.symbol)
         return job.tf == "3m" and floor is not None and job.end <= floor
 

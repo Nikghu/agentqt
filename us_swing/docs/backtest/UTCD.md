@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
+> v1.17.0: UT-BKT-001.020.M04.T01–T02 and .M02.T01 added — IBKR first trade date (ISS-BKT-0005).
 > v1.16.0: UT-BKT-002.096–.097 added — fair benchmark and Edge.
 > v1.15.0: UT-BKT-002.093–.095 added — Leading sectors.
 > v1.14.0: UT-BKT-002.092.M12.T01–T02 and UT-BKT-002.092.M05.T01 added — skip entries before the Added date.
@@ -73,6 +74,9 @@
 | UT-BKT-001.006.M04.T03 | MD-BKT-001.006.M04 | Edge | Empty window sets no floor | 3m window returns no bars, newer data saved | no floor (changed by ISS-BKT-0002) | Pass |
 | UT-BKT-001.017.M04.T01 | MD-BKT-001.017.M04 | Positive | Listed-late daily sets floor | 1d asked from 2024-01-01, bars from 2025-01-02 | floor 2025-01-02 | Pass |
 | UT-BKT-001.017.M02.T01 | MD-BKT-001.017.M02 | Negative | Old 3m floors dropped | `state.json` with old `floors` key | floors empty | Pass |
+| UT-BKT-001.020.M04.T01 | MD-BKT-001.020.M04 | Positive | First trade date skips old jobs | PLTR head 2020-09-30; 3m jobs ending 2020-12-31, 2020-09-29, 2020-06-30 | head asked once; only the first job sent; first_trade saved | Pass |
+| UT-BKT-001.020.M04.T02 | MD-BKT-001.020.M04 | Negative | No head answer keeps jobs | AAPL no head answer; then a delta run | both jobs sent, nothing saved; delta asks no head | Pass |
+| UT-BKT-001.020.M02.T01 | MD-BKT-001.020.M02 | Positive | First trade round trip | old state file; then PLTR 2020-09-30 | empty, then loads back equal | Pass |
 | UT-BKT-001.006.M04.T04 | MD-BKT-001.006.M04 | Negative | Slow empty answer is a timeout | ib_insync times out and returns no bars | retried 3 times, marked failed, no floor | Pass |
 | UT-BKT-001.007.M04.T01 | MD-BKT-001.006.M04 | Positive | Stop ends after current job | stop requested during job 1 of 3 | job 1 saved; jobs 2–3 not requested | Pass |
 | UT-BKT-001.007.M04.T02 | MD-BKT-001.006.M04 | Negative | Stopped run is not reported complete | stop requested during job 1 of 3 | returns ok False with message "Stopped" | Pass |

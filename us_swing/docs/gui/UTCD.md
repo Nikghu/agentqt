@@ -9,6 +9,8 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.60.1: UT-GUI-030.006.M01.T04–T05 removed and UT-GUI-030.001.M01.T02 changed — progress line shows no time left (user asked 2026-11-28).
+> v1.60.0: UT-GUI-030.014.M02.T01–T02 added — first trade date (ISS-BKT-0005).
 > v1.59.0: UT-GUI-031.094.M04.T01 added — Same stocks and Edge rows.
 > v1.58.9: UT-GUI-046.003.M02.T03 added — icon-only buttons with name tooltips (user asked 2026-11-23).
 > v1.58.8: UT-GUI-046.006.M02.T02–T03 added — S&P 500 list, Backtest Data.
@@ -996,7 +998,7 @@ Test files:
 | UT-GUI-030.006.M03.T01 | MD-GUI-030.006.M03 | Positive | Section sits after Candle data | build `SettingsPanel` | "Backtest data" is the name right after "Candle data" | Pass |
 | UT-GUI-030.001.M01.T01 | MD-GUI-030.001.M01 | Positive | Status from stats | fake stats 503 stocks, nothing missing | "All candles saved"; coverage line plus the 15-minute, 30-minute and weekly note (SRD .010); "503 stocks · 3.9 GB"; button Up to date, disabled | Pass |
 | UT-GUI-030.001.M01.T03 | MD-GUI-030.001.M01 | Negative | Empty store | stats with 0 stocks | "No backtest candles yet"; range estimate shown; button Download | Pass |
-| UT-GUI-030.001.M01.T02 | MD-GUI-030.001.M01 | Positive | Progress updates | progress 3m 191 of 503 (no click, as from auto delta) | running; bar 38%; "191 of 503 · AAPL · about 2 h 10 min left"; Done around; Pause | Pass |
+| UT-GUI-030.001.M01.T02 | MD-GUI-030.001.M01 | Positive | Progress updates | progress 3m 191 of 503 (no click, as from auto delta) | running; bar 37%; "37% done · AAPL", no time left (removed by user 2026-11-28); Done around; Pause | Pass |
 | UT-GUI-030.002.M01.T01 | MD-GUI-030.001.M01 | Positive | Load and save settings | saved start 2018-01-01, latest on | fields filled; End date disabled; save writes same values | Pass |
 | UT-GUI-030.002.M01.T02 | MD-GUI-030.001.M01 | Negative | Start never after end | fixed end 2020-01-01, set start 2021-01-01 | start held at 2020-01-01 | Pass |
 | UT-GUI-030.002.M01.T03 | MD-GUI-030.001.M01 | Positive | Estimate uses real 3m speed | 503 stocks, 2024-01-02 to 2025-01-01; then from 2015 | "2,515 requests for this range · about 14 h 6 min"; 10 years shows days | Pass |
@@ -1009,7 +1011,6 @@ Test files:
 | UT-GUI-030.006.M01.T01 | MD-GUI-030.001.M01 | Positive | Dot state | empty / running / up to date | off / warn / ok | Pass |
 | UT-GUI-030.006.M01.T02 | MD-GUI-030.001.M01 | Negative | Missing 3m shows behind | 498 3m requests missing for 503 stocks | "3-minute candles missing for 503 stocks"; "498 requests · about 3 h 27 min"; Download missing | Pass |
 | UT-GUI-030.006.M01.T03 | MD-GUI-030.001.M01 | Negative | Partial stocks are not Up to date | nothing planned, 224 partial stocks | "224 stocks partial"; hint to Fill selected; button Partial, off (ISS-BKT-0003) | Pass |
-| UT-GUI-030.006.M01.T04 | MD-GUI-030.001.M01 | Positive | Time left uses this run's measured speed | 3m 100 of 200, then 120 of 200 after 40 s | first 42 min (fixed guess), then 3 min (2 s per request) | Pass |
 | UT-GUI-030.009.M01.T01 | MD-GUI-030.001.M01 | Negative | Unsaved range is saved on download | saved start 2026-01-01, field set to 2025-11-01 | "Range changed · not saved yet"; button Save range and download; click saves and starts | Pass |
 | UT-GUI-030.009.M02.T01 | MD-GUI-030.004.M02 | Positive | Stats worker counts missing | plan with 1 1d and 2 3m jobs for 2 stocks | missing_1d 1, missing_3m 2, short_stocks 2 | Pass |
 | UT-GUI-030.009.M02.T02 | MD-GUI-030.004.M02 | Positive | Stats worker counts partial | partial count 224 | partial_stocks 224 (ISS-BKT-0003) | Pass |
@@ -1031,6 +1032,8 @@ Test files:
 | UT-GUI-030.012.M02.T01 | MD-GUI-030.012.M02 | Positive | One stock's coverage | IBKR symbol "BRK B" listed as "BRK.B"; unknown "ZZZZ" | ("BRK.B", dates, status); None | Pass |
 | UT-GUI-030.013.M02.T01 | MD-GUI-030.012.M02 | Positive | ETF rows and status | SPY full, XLK short, RSP none | 13 rows SPY first; ok, partial, none | Pass |
 | UT-GUI-030.013.M03.T01 | MD-GUI-030.008.M06 | Positive | ETF rows in the page | AAPL + SPY, XLK | ETF rows after the stock, sector ETF, no tick box | Pass |
+| UT-GUI-030.014.M02.T01 | MD-GUI-030.014.M02 | Positive | Late-listed stock complete | start 2020-01-01; PLTR and NEWCO 3m from 2020-09-30; only PLTR has first trade date | PLTR ok, NEWCO partial | Pass |
+| UT-GUI-030.014.M02.T02 | MD-GUI-030.014.M02 | Negative | Plan starts at first trade | PLTR first trade 2020-09-30, no floor; AAPL 1980 | PLTR jobs start 2020-09-30; AAPL from range start | Pass |
 | UT-GUI-030.012.M06.T01 | MD-GUI-030.012.M06 | Positive | Row updates when stock done | progress BRK B, BRK B, MSFT | one `updateBt("BRK.B", …)` call; "503 stocks · 2 complete · 1 partial · 1 not downloaded" | Pass |
 
 ## FO-GUI-031 — Backtest Workspace

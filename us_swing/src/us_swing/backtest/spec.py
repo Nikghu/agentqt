@@ -105,7 +105,7 @@ class SectorFilterSpec:
 
     enabled: bool = False
     top_n: int = 3
-    range: str = "1M"
+    range: str = "1W"
     beat_benchmark: bool = True
 
 
