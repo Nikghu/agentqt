@@ -111,14 +111,15 @@ def test_empty_store(make: Any) -> None:
 
 
 def test_progress_lines_update(make: Any) -> None:
-    """UT-GUI-030.001.M01.T02: Progress (even from auto delta) shows the bar, count and time left."""
+    """UT-GUI-030.001.M01.T02: Progress (even from auto delta) shows the bar and count, no time
+    left (removed by user 2026-11-28)."""
     panel, svc = make()
     svc.backtest_progress.emit("3m", 191, 503, "AAPL")
 
     assert panel.state == "running"
     assert panel._headline.text() == "Getting 3-minute candles"
     assert panel._bar.value() == 37
-    assert panel._info.text() == "37% done · AAPL · about 2 h 10 min left"
+    assert panel._info.text() == "37% done · AAPL"
     assert panel._start_btn.text() == "Pause"
 
 
@@ -274,35 +275,6 @@ def test_partial_stocks_not_up_to_date(make: Any) -> None:
     assert "Fill selected" in panel._info.text()
     assert panel._start_btn.text() == "Partial"
     assert not panel._start_btn.isEnabled()
-
-
-def test_time_left_uses_measured_speed(make: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    """UT-GUI-030.006.M01.T04: Time left uses this run's measured speed once 5 requests are done."""
-    clock = [1000.0]
-    monkeypatch.setattr(mod.time, "monotonic", lambda: clock[0])
-    panel, svc = make()
-    svc.backtest_progress.emit("3m", 100, 200, "AAPL")
-    assert "about 42 min left" in panel._info.text()
-
-    clock[0] += 40.0
-    svc.backtest_progress.emit("3m", 120, 200, "MSFT")
-
-    assert panel._info.text() == "60% done · MSFT · about 3 min left"
-
-
-def test_time_left_follows_recent_speed(make: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    """UT-GUI-030.006.M01.T05: A slow start drops out; time left follows the last requests."""
-    clock = [1000.0]
-    monkeypatch.setattr(mod.time, "monotonic", lambda: clock[0])
-    panel, svc = make()
-    for done in range(0, 10):
-        svc.backtest_progress.emit("3m", done, 200, "AAPL")
-        clock[0] += 600.0
-    for done in range(10, 50):
-        svc.backtest_progress.emit("3m", done, 200, "MSFT")
-        clock[0] += 1.0
-
-    assert panel._info.text() == "24% done · MSFT · about 3 min left"
 
 
 def test_changed_range_saved_on_download(make: Any, tmp_path: Path) -> None:

@@ -234,7 +234,7 @@ class BacktestBuilder(QWidget):
         self._lead_range = QComboBox()
         for text, value in (("1 week", "1W"), ("1 month", "1M"), ("3 months", "3M")):
             self._lead_range.addItem(text, value)
-        self._lead_range.setCurrentIndex(1)
+        self._lead_range.setCurrentIndex(self._lead_range.findData(SectorFilterSpec().range))
         self._lead_range.setFixedWidth(_FIELD_W)
         self._lead_beat = QCheckBox("Must beat RSP")
         self._lead_beat.setChecked(True)

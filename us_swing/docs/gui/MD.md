@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-23
 **Project:** US Swing Trading System
 
+> v1.67.9: MD-GUI-030.014.M02 added — first trade date in Universe status and plan (ISS-BKT-0005).
 > v1.67.8: MD-GUI-046.003.M02 Check reads Backtest Data for S&P 500 stocks.
 > v1.67.7: MD-GUI-046.007.M03 functions lose the user part (user decision 2026-11-23: one shared folder, no user part).
 > v1.67.6: MD-GUI-046.007.M03 adds `import_start_folder`.
@@ -417,6 +418,7 @@ us_swing/src/us_swing/gui/
 | MD-GUI-030.011.M02 | SRD-GUI-030.011 | `us_swing/src/us_swing/gui/app_service.py`, `settings_panel.py` | `late` status when 3m starts after the start date; amber BT From | `get_backtest_symbol_coverage()`, `_UNIVERSE_HTML` | `backtest.settings` | No |
 | MD-GUI-030.012.M02 | SRD-GUI-030.012 | `us_swing/src/us_swing/gui/app_service.py` | One stock's backtest coverage | `get_backtest_coverage_for()`, `_backtest_coverage_fn()` | `backtest.store` | No |
 | MD-GUI-030.012.M06 | SRD-GUI-030.012 | `us_swing/src/us_swing/gui/settings_panel.py` | Universe row update per finished stock; complete count | `_UniverseTab._on_backtest_progress()`, `_update_backtest_row()`, `_show_meta()`, JS `updateBt()` | `app_service` | No |
+| MD-GUI-030.014.M02 | SRD-GUI-030.014 | `us_swing/src/us_swing/gui/app_service.py` | Universe status and download plan use the first trade date | `_backtest_coverage_fn()`, `_backtest_plan()` | `backtest.settings` | No |
 
 ## FO-GUI-031 — Backtest Workspace
 

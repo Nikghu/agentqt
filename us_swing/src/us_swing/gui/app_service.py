@@ -5057,6 +5057,7 @@ class AppService(QObject):
         settings = BacktestDataSettings.load(store.root)
         start = settings.start_date
         end = min(settings.end_date or _compute_last_trading_day(), _compute_last_trading_day())
+        first_trade = DownloadState.load(store.root).first_trade
 
         def coverage(symbol: str) -> tuple[str | None, str | None, str]:
             cov_3m = store.coverage(symbol, "3m")
@@ -5064,7 +5065,8 @@ class AppService(QObject):
             if cov is None:
                 return None, None, "none"
             holes = any(d >= start for d in gaps.get(symbol, ()))
-            full = (cov_3m is not None and cov[0] <= start + _BKT_START_SLACK
+            listed = max(start, first_trade.get(symbol, start))  # SRD-GUI-030.014
+            full = (cov_3m is not None and cov[0] <= listed + _BKT_START_SLACK
                     and cov[1] >= end and not holes)
             return cov[0].isoformat(), cov[1].isoformat(), "ok" if full else "partial"
 
@@ -5085,7 +5087,7 @@ class AppService(QObject):
         worker.start()
 
     def fill_backtest_symbols(self, symbols: list[str]) -> bool:
-        """Download the chosen stocks again from the range start, ignoring saved listing dates.
+        """Download the chosen stocks again from the range start, or from IBKR's first trade date.
 
         Args:
             symbols: IBKR symbols ticked in the Universe table.
@@ -5132,7 +5134,11 @@ class AppService(QObject):
         settings = BacktestDataSettings.load(store.root)
 
         def build_plan() -> list[Job]:
-            floors = DownloadState.load(store.root).floors
+            state = DownloadState.load(store.root)
+            floors = dict(state.floors)
+            for symbol, first in state.first_trade.items():  # SRD-BKT-001.020
+                if first > settings.start_date:
+                    floors[symbol] = max(first, floors.get(symbol, first))
             gaps = None if delta else store.refresh_gaps(symbols)  # ISS-BKT-0003
             return plan(symbols, settings, store.coverage, floors,
                         _compute_last_trading_day(), delta,

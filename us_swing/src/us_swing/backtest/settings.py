@@ -95,11 +95,14 @@ class DownloadState:
         last_delta: When the last delta fill finished (timezone-aware).
         floors: Per stock listed after the start date, its first daily bar (SRD-BKT-001.017).
         failed: Stocks whose requests failed in the last run.
+        first_trade: Per stock, IBKR's first trade date; no request ends before it
+            (SRD-BKT-001.020).
     """
 
     last_delta: datetime | None = None
     floors: dict[str, date] = field(default_factory=dict)
     failed: list[str] = field(default_factory=list)
+    first_trade: dict[str, date] = field(default_factory=dict)
 
     @classmethod
     def load(cls, root: Path) -> DownloadState:
@@ -113,6 +116,8 @@ class DownloadState:
                 last_delta=datetime.fromisoformat(last) if last else None,
                 floors={s: date.fromisoformat(d) for s, d in data.get("listed", {}).items()},
                 failed=[str(s) for s in data.get("failed", [])],
+                first_trade={s: date.fromisoformat(d)
+                             for s, d in data.get("first_trade", {}).items()},
             )
         except (AttributeError, TypeError, ValueError):
             _log.warning("[Backtest] Download state file has bad values — starting fresh")
@@ -124,4 +129,5 @@ class DownloadState:
             "last_delta": self.last_delta.isoformat() if self.last_delta else None,
             "listed": {s: d.isoformat() for s, d in self.floors.items()},
             "failed": self.failed,
+            "first_trade": {s: d.isoformat() for s, d in self.first_trade.items()},
         })

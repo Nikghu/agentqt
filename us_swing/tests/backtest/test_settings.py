@@ -53,3 +53,13 @@ def test_old_3m_floors_dropped_on_load(tmp_path: Path) -> None:
         '{"last_delta": null, "floors": {"AAPL": "2024-04-04"}, "failed": []}', encoding="utf-8")
 
     assert DownloadState.load(tmp_path).floors == {}
+
+
+def test_first_trade_round_trip(tmp_path: Path) -> None:
+    """UT-BKT-001.020.M02.T01: First trade dates save and load back; an old file loads none."""
+    DownloadState().save(tmp_path)
+    assert DownloadState.load(tmp_path).first_trade == {}
+
+    DownloadState(first_trade={"PLTR": date(2020, 9, 30)}).save(tmp_path)
+
+    assert DownloadState.load(tmp_path).first_trade == {"PLTR": date(2020, 9, 30)}
