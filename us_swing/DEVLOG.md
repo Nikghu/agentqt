@@ -2,6 +2,16 @@
 
 ---
 
+## [20261130] GUI — Backtest report crash on a 0-trade run
+
+- Type: Bugfix
+- FO(s): FO-GUI-031
+- RN: RN-GUI-2.14.2-20261130
+- Artifacts updated: ISS-GUI-0025, UTCD (UT-GUI-031.079.M04.T03), Code (gui/backtest_report_view.py), Tests, RN, DEVLOG
+- User: Bast_short gave 0 trades (Momentun_Price breakout picks never meet the short entry) and the report crashed; also asked for a breakdown screener (Breakdown_Price preset saved in user presets)
+
+---
+
 ## [20261130] BKT — RS-rule backtest stopped at Step 1 (SPY floor)
 
 - Type: Bugfix

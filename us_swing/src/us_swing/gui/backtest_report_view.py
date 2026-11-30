@@ -419,10 +419,11 @@ def kpi_notes(rep: Report) -> dict[str, str]:
     def get(name: str) -> float:
         return float(stats.get(name, math.nan))
 
+    won = get("Win rate") * get("Trades")
     notes = {"Net P&L": f"ending equity {_whole_usd(rep.capital + get('Net P&L'))}",
              "Max drawdown": f"lasted {fmt(get('Longest drawdown'), 'days')}",
-             "Win rate": f"{round(get('Win rate') * get('Trades')):.0f} of "
-                         f"{get('Trades'):.0f} trades won",
+             "Win rate": "" if math.isnan(won) else
+                         f"{round(won):.0f} of {get('Trades'):.0f} trades won",
              "Profit factor": f"payoff {fmt(get('Payoff'), 'ratio')} · avg win "
                               f"{fmt(get('Average win'), 'usd')}",
              "Sharpe": f"Sortino {fmt(get('Sortino'), 'ratio')} · Calmar "
@@ -433,8 +434,6 @@ def kpi_notes(rep: Report) -> dict[str, str]:
         notes["Return"] = f"vs benchmark {gap:+.1f} pts"
     else:
         notes["Return"] = f"CAGR {fmt(get('CAGR'), 'pct')}"
-    if math.isnan(get("Trades")) or math.isnan(get("Win rate")):
-        notes["Win rate"] = ""
     return notes
 
 

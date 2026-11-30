@@ -153,6 +153,22 @@ def test_tear_sheet_title_notes_and_groups(view: ReportView) -> None:
     assert view.stat_values["Max drawdown"].styleSheet().startswith("color: ")
 
 
+def test_zero_trades_win_rate_note_is_blank() -> None:
+    """UT-GUI-031.079.M04.T03: A run with 0 trades (win rate unknown) shows a blank win note."""
+    import dataclasses
+
+    from us_swing.backtest.steps.report import Stat
+    from us_swing.gui.backtest_report_view import kpi_notes
+
+    rep = _report()
+    zero = {"Win rate": math.nan, "Trades": 0.0}
+    stats = tuple(Stat(s.name, zero.get(s.name, s.value), s.kind) for s in rep.stats)
+
+    notes = kpi_notes(dataclasses.replace(rep, stats=stats))
+
+    assert notes["Win rate"] == ""
+
+
 def test_tone_only_for_money() -> None:
     """UT-GUI-031.079.M04.T02: Only money and return values get green or red."""
     from us_swing.backtest.steps.report import Stat
