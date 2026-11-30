@@ -212,8 +212,15 @@ class BacktestDownloader(QThread):
         return head.astimezone(_ET).date() if head.tzinfo else head.date()
 
     def _update_floor(self, job: Job, state: DownloadState) -> None:
-        """Save a floor only for a stock listed late; an empty 3m answer is asked again."""
+        """Save a floor only for a stock listed late; an empty 3m answer is asked again.
+
+        No floor when IBKR's first trade date shows the stock already traded at the asked
+        start: a short answer then is a gap to ask again, not a listing date (ISS-BKT-0006).
+        """
         if job.tf != "1d":
+            return
+        first = state.first_trade.get(job.symbol)
+        if first is not None and first <= job.start + _IPO_SLACK:
             return
         saved = self._store.coverage(job.symbol, job.tf)
         floor = saved[0] if saved and saved[0] > job.start + _IPO_SLACK else None

@@ -1038,6 +1038,7 @@ Test files:
 | UT-GUI-030.013.M03.T01 | MD-GUI-030.008.M06 | Positive | ETF rows in the page | AAPL + SPY, XLK | ETF rows after the stock, sector ETF, no tick box | Pass |
 | UT-GUI-030.014.M02.T01 | MD-GUI-030.014.M02 | Positive | Late-listed stock complete | start 2020-01-01; PLTR and NEWCO 3m from 2020-09-30; only PLTR has first trade date | PLTR ok, NEWCO partial | Pass |
 | UT-GUI-030.014.M02.T02 | MD-GUI-030.014.M02 | Negative | Plan starts at first trade | PLTR first trade 2020-09-30, no floor; AAPL 1980 | PLTR jobs start 2020-09-30; AAPL from range start | Pass |
+| UT-GUI-030.014.M02.T03 | MD-GUI-030.014.M02 | Negative | Wrong floor ignored | ODFL floor 2024-05-07, first trade 1991 | jobs from range start | Pass |
 | UT-GUI-030.012.M06.T01 | MD-GUI-030.012.M06 | Positive | Row updates when stock done | progress BRK B, BRK B, MSFT | one `updateBt("BRK.B", …)` call; "503 stocks · 2 complete · 1 partial · 1 not downloaded" | Pass |
 
 ## FO-GUI-031 — Backtest Workspace

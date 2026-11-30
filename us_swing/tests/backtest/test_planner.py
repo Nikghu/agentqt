@@ -183,6 +183,16 @@ def test_spy_and_sectors_come_first() -> None:
         assert all(j.symbol not in ("SPY", "XLK") for j in jobs[2:])
 
 
+def test_daily_only_ignores_floor() -> None:
+    """UT-BKT-001.021.M03.T01: A saved floor never stops SPY's older daily candles."""
+    saved: Coverage = {("SPY", "1d"): (date(2025, 9, 22), date(2025, 12, 31))}
+
+    jobs = plan([], _RANGE_2025, lambda s, tf: saved.get((s, tf)), {"SPY": date(2026, 1, 2)},
+                date(2025, 12, 31), daily_only=("SPY",))
+
+    assert [(j.start, j.end) for j in jobs] == [(date(2024, 9, 23), date(2025, 9, 21))]
+
+
 def test_gap_days_asked_again() -> None:
     """UT-BKT-001.005.M03.T06: Missing 3m days get short requests, next days joined; days
     before the start and delta runs get none (ISS-BKT-0003)."""

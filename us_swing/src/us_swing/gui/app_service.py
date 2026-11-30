@@ -5139,6 +5139,8 @@ class AppService(QObject):
             for symbol, first in state.first_trade.items():  # SRD-BKT-001.020
                 if first > settings.start_date:
                     floors[symbol] = max(first, floors.get(symbol, first))
+                else:  # traded from the start: an old floor is wrong (ISS-BKT-0006)
+                    floors.pop(symbol, None)
             gaps = None if delta else store.refresh_gaps(symbols)  # ISS-BKT-0003
             return plan(symbols, settings, store.coverage, floors,
                         _compute_last_trading_day(), delta,

@@ -2,6 +2,16 @@
 
 ---
 
+## [20261130] BKT — RS-rule backtest stopped at Step 1 (SPY floor)
+
+- Type: Bugfix
+- FO(s): FO-BKT-001, FO-BKT-002
+- RN: RN-BKT-1.21.0-20261130
+- Artifacts updated: ISS-BKT-0006, SRD-BKT-001.021, SRD-BKT-002.100, MD, UTCD (BKT + GUI UT-GUI-030.014.M02.T03), TRACE, Code (backtest/downloader.py, planner.py, steps/stocks.py, service.py, gui/app_service.py, screener/screeners/indicator.py), Tests, RN, TODO T279
+- User: second backtest in the exe stopped at Step 0 after changing only the screener; cause was missing SPY data before Sep 2019, not the exe
+
+---
+
 ## [20261130] GUI — Breadth calendar dates, Sector Rotation off Trading, Play icon
 
 - Type: Bugfix

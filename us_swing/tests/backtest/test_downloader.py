@@ -123,6 +123,17 @@ def test_late_listed_1d_sets_floor(tmp_path: Path) -> None:
     assert DownloadState.load(tmp_path).floors == {"NEWCO": date(2025, 1, 2)}
 
 
+def test_short_answer_for_old_stock_sets_no_floor(tmp_path: Path) -> None:
+    """UT-BKT-001.021.M04.T01: A short 1d answer for a stock IBKR shows trading before the
+    asked start sets no floor, so the older days are asked again."""
+    job = Job("ODFL", "1d", date(2024, 1, 1), date(2025, 1, 3), "2 Y")
+    ib = _FakeIB(_daily, heads={"ODFL": datetime(1991, 10, 24, tzinfo=timezone.utc)})
+
+    asyncio.run(_downloader(tmp_path, [job]).run_jobs(ib))
+
+    assert DownloadState.load(tmp_path).floors == {}
+
+
 def test_slow_empty_answer_is_timeout(tmp_path: Path) -> None:
     """UT-BKT-001.006.M04.T04: An empty answer after the timeout is retried, not a floor."""
     store = BacktestStore(tmp_path)
