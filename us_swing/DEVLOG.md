@@ -2,6 +2,16 @@
 
 ---
 
+## [20261130] GUI — Breadth calendar date under every column
+
+- Type: Bugfix
+- FO(s): FO-GUI-048
+- RN: RN-GUI-2.14.1-20261130
+- Artifacts updated: SRD-GUI-048.007, DD, UTCD (UT-GUI-048.007.M03.T01), TRACE, Code (gui/market_page.py), Tests, RN, DEVLOG
+- User: could not see the date of each column (only every 10th had one)
+
+---
+
 ## [20261130] GUI — Dashboard Market page (Breadth Heat Calendar, Rotation Map)
 
 - Type: Feature

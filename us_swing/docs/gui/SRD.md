@@ -5,6 +5,7 @@
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.154.0: SRD-GUI-048.007 added — calendar date under every column (user asked 2026-11-30).
 > v2.153.0: Section FO-GUI-048 added — SRD-GUI-048.001–.006 (Dashboard Market page), approved by user 2026-11-30 (chat).
 > v2.152.0: SRD-GUI-026.014 added and approved by user 2026-11-29 (chat) — Key Levels show all major levels; supersedes the minor-swing rule of SRD-GUI-026.009.
 > v2.151.0: SRD-GUI-030.014 added and approved by user 2026-11-28 (chat) — late-listed stocks complete from their IBKR first trade date (ISS-BKT-0005).
@@ -954,3 +955,4 @@ Builds on FO-EXE-022. Every popup row comes from the indicator file; the screen 
 | SRD-GUI-048.004 | FO-GUI-048 | Should | Play steps the Rotation Map through its 10 sessions; a slider picks one session. | click, drag | map at that session, date label | Play from the first session; a second click pauses | Implemented |
 | SRD-GUI-048.005 | FO-GUI-048 | Should | The Market page shows the sector move bars against RSP with 1W, 1M and 3M chips. | range chip | ranked bars | Same as SRD-GUI-025.022 | Implemented |
 | SRD-GUI-048.006 | FO-GUI-048 | Must | Market views load from the candle database when the Market page opens and after each candle update. | candle database | refreshed views | Not on live ticks; a message shows when there are no candles | Implemented |
+| SRD-GUI-048.007 | FO-GUI-048 | Should | The calendar shows each session's day number under its column and the month name under the first session of each month. | sessions | date row | Narrow columns show every 2nd or 5th day | Implemented |

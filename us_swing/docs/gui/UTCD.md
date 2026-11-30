@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.62.1: UT-GUI-048.007.M03.T01 added — calendar axis dates.
 > v1.62.0: UT-GUI-048.* added — Dashboard Market page (11 cases).
 > v1.61.0: UT-GUI-026.014.M03.T01–T03 added; UT-GUI-026.009.M03.T01–T02 replaced by them — major key levels (user asked 2026-11-29).
 > v1.60.1: UT-GUI-030.006.M01.T04–T05 removed and UT-GUI-030.001.M01.T02 changed — progress line shows no time left (user asked 2026-11-28).
@@ -1329,3 +1330,4 @@ Test files:
 | UT-GUI-048.002.M03.T02 | MD-GUI-048.002.M03 | Positive | Hover text and colours | one row, 40 % of 70 and an empty session | text with sector, date, % and count; "no stocks"; red 0 %, green 100 % | Pass |
 | UT-GUI-048.004.M03.T01 | MD-GUI-048.002.M03 | Positive | Play steps and pauses | click Play, two ticks, click again; tick at the end | starts at 0, step 2, paused; stops at last session | Pass |
 | UT-GUI-048.006.M03.T01 | MD-GUI-048.002.M03 | Negative | No candles | empty closes | empty views; Play off; no date | Pass |
+| UT-GUI-048.007.M03.T01 | MD-GUI-048.002.M03 | Positive | Date under every column | 4 sessions across Oct and Nov; column widths 30, 15, 8 | day per column and Oct / Nov at month start; every 2nd day at 15; months still at 8 | Pass |

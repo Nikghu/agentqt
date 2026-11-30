@@ -167,7 +167,7 @@
 | FO-GUI-046 | SRD-GUI-046.012 | — (minimal GUI docs) | MD-GUI-046.007.M03 | UT-GUI-046.012.M03.T01 (1, Pass) | `gui/indicator_project.py` | Implemented | RN-GUI-2.9.0-20261123 |
 | FO-GUI-046 | SRD-GUI-046.013 | — (minimal GUI docs) | MD-GUI-046.013.M04 | UT-GUI-046.013.M04.T01–T02 (2, Pass) | `gui/indicator_python.py`, `gui/indicators_section.py` | Implemented | RN-GUI-2.9.0-20261123 |
 | FO-GUI-047 | SRD-GUI-047.001–.002 | — (minimal GUI docs; design in DD-INF-013.001.D01) | MD-GUI-047.001.M01 | UT-GUI-047.001.M01.T01, .002.M01.T01 (2, Pass) | `gui/settings_panel.py`, `gui/app_service.py` | Implemented | RN-GUI-2.11.0-20261127 |
-| FO-GUI-048 | SRD-GUI-048.001–.006 | DD-GUI-048.001.D01 | MD-GUI-048.001.M01, .002.M02, .002.M03 | UT-GUI-048.001.M01.T01–T02, .006.M01.T01, .002.M02.T01–T02, .003.M02.T01–T02, .002.M03.T01–T02, .004.M03.T01, .006.M03.T01 (11, Pass) | `gui/dashboard_panel.py`, `gui/market_page.py`, `core/market_breadth.py` | Implemented | RN-GUI-2.14.0-20261130 |
+| FO-GUI-048 | SRD-GUI-048.001–.007 | DD-GUI-048.001.D01 | MD-GUI-048.001.M01, .002.M02, .002.M03 | UT-GUI-048.001.M01.T01–T02, .006.M01.T01, .002.M02.T01–T02, .003.M02.T01–T02, .002.M03.T01–T02, .004.M03.T01, .006.M03.T01, .007.M03.T01 (12, Pass) | `gui/dashboard_panel.py`, `gui/market_page.py`, `core/market_breadth.py` | Implemented | RN-GUI-2.14.0-20261130, RN-GUI-2.14.1-20261130 |
 
 ---
 
