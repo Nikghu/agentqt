@@ -41,9 +41,10 @@ def evaluate_rule(
         if rank is None:
             return False, None
         slope_days = int(params.get("slope_days", 0))
+        slope = rs_slope_down if rule.condition is Condition.AT_MOST else rs_slope_up
         slope_ok = slope_days <= 0 or (
             ctx.benchmark is not None
-            and rs_slope_up(arrays.close, ctx.benchmark.close, slope_days)
+            and slope(arrays.close, ctx.benchmark.close, slope_days)
         )
         return _compare(rule, rank, arrays) and slope_ok, rank
 
@@ -79,6 +80,20 @@ def rs_slope_up(close: FloatArray, bench_close: FloatArray, slope_days: int) -> 
     if b_now == 0 or b_prev == 0:
         return True
     return bool(close[-1] / b_now > close[-slope_days - 1] / b_prev)
+
+
+def rs_slope_down(close: FloatArray, bench_close: FloatArray, slope_days: int) -> bool:
+    """True if the stock/benchmark ratio fell over ``slope_days`` bars.
+
+    Too little history counts as falling, like ``rs_slope_up`` counts it as rising.
+    """
+    n = min(len(close), len(bench_close))
+    if n < slope_days + 1:
+        return True
+    b_now, b_prev = bench_close[-1], bench_close[-slope_days - 1]
+    if b_now == 0 or b_prev == 0:
+        return True
+    return bool(close[-1] / b_now < close[-slope_days - 1] / b_prev)
 
 
 def _compare(rule: Rule, v: float, arrays: BarArrays) -> bool:

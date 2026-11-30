@@ -188,6 +188,10 @@ def _breakout(a: BarArrays, p: Mapping[str, float]) -> Series:
     return Series(_ta.n_bar_breakout(a.close, _p(p, "lookback")))
 
 
+def _breakdown(a: BarArrays, p: Mapping[str, float]) -> Series:
+    return Series(_ta.n_bar_breakdown(a.close, _p(p, "lookback")))
+
+
 def _volume_ratio(a: BarArrays, p: Mapping[str, float]) -> Series:
     return Series(_ta.volume_ratio(a.volume, _p(p, "period")))
 
@@ -309,6 +313,14 @@ CATALOGUE: tuple[IndicatorSpec, ...] = (
         unit="", compute=_breakout,
     ),
     IndicatorSpec(
+        id="breakdown", name="Breakdown (N-bar low)", short="Breakdown", category=Category.TREND,
+        description="Close is below the lowest close of the previous N bars.",
+        params=(ParamSpec("lookback", "Lookback bars", "int", 10, 1, 252, display="{} bars"),),
+        conditions=(Condition.IS_TRUE,),
+        default_value=None, default_to=None, value_min=0.0, value_max=1.0,
+        unit="", compute=_breakdown,
+    ),
+    IndicatorSpec(
         id="atr_pct", name="ATR %", short="ATR", category=Category.VOLATILITY,
         description="Wilder Average True Range as a percentage of the close.",
         params=(_period(14),), conditions=_RANGE,
@@ -339,12 +351,13 @@ CATALOGUE: tuple[IndicatorSpec, ...] = (
     _intraday_spec("stvol_10m", "Short-Term Volume 10 Min"),
     IndicatorSpec(
         id="rs_index", name="RS Index", short="RS", category=Category.RELATIVE_STRENGTH,
-        description="252-day return percentile vs the universe, with optional RS-line slope.",
+        description="252-day return percentile vs the universe, with optional RS-line slope: "
+                    "rising for at least, falling for at most.",
         params=(
             ParamSpec("slope_days", "Slope days (0 = off)", "int", 63, 0, 252,
                       display="slope {} d"),
         ),
-        conditions=(Condition.AT_LEAST,),
+        conditions=(Condition.AT_LEAST, Condition.AT_MOST),
         default_value=70.0, default_to=None, value_min=0.0, value_max=100.0,
         unit="", compute=None, context="rs",
     ),

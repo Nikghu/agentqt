@@ -2,6 +2,16 @@
 
 ---
 
+## [20261130] SCR — Breakdown (N-bar low) rule and RS Index "at most"
+
+- Type: Feature
+- FO(s): FO-SCR-013
+- RN: RN-SCR-2.14.0-20261130
+- Artifacts updated: SRD-SCR-015.018–.019, MD note, UTCD, TRACE, Code (core/indicator_rules/_ta.py, _catalogue.py, _evaluate.py), Tests, RN, TODO T280
+- User: wanted a breakdown screener for a short strategy mirroring WTrend_DTrigger; both rules are user-selected in the preset rule editor
+
+---
+
 ## [20261130] GUI — Backtest report crash on a 0-trade run
 
 - Type: Bugfix

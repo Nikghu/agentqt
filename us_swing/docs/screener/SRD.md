@@ -6,6 +6,7 @@
 **Status:** Draft
 **Last Updated:** 2026-11-18
 > Note 2026-11-19: SRD-SCR-007.011 "Creator can check multiple" is changed by SRD-GUI-042.007 — one trading style only (user request).
+> v2.13.0: SRD-SCR-015.018–.019 added and approved by user 2026-11-30 (chat) — Breakdown (N-bar low) rule and RS Index "at most" for short screeners.
 > v2.12.2: SRD-SCR-020.001–.009 Implemented (RN-SCR-2.13.0-20261118).
 > v2.12.1: FO-SCR-018 and SRD-SCR-020.001–.009 approved by user 2026-11-18.
 > v2.12.0: FO-SCR-018 Section 20 added as Draft — AI Ranking company data and bull vs bear review (phase 3); user request 2026-11-18.
@@ -260,6 +261,8 @@
 | SRD-SCR-015.015 | FO-SCR-013 | Must | `config_summary()` builds the Details-column text from the catalogue, one short label per enabled rule. | config dict | `str` | Works for legacy and rule-list configs | Implemented |
 | SRD-SCR-015.016 | FO-SCR-013 | Should | `screen_detailed()` returns each enabled rule's last value keyed by its rule label. | symbols, bars, config | per-symbol value dict | Same rule set as `apply()` | Implemented |
 | SRD-SCR-015.017 | FO-SCR-013 | Must | The private `_atr_pct`, `_rsi`, `_volume_ratio` and `_is_breakout` helpers in `indicator.py` are removed in favour of the catalogue. | — | — | Registry id `indicator_composite` unchanged | Implemented |
+| SRD-SCR-015.018 | FO-SCR-013 | Must | The catalogue lists Breakdown (N-bar low): true when the close is below the lowest close of the previous N bars. | daily bars, lookback | pass / fail | Lookback 1–252, default 10; mirror of Breakout | Implemented |
+| SRD-SCR-015.019 | FO-SCR-013 | Must | RS Index also allows "at most"; with a slope set, at most needs a falling RS line and at least a rising one. | rank, benchmark | pass / fail | Existing at-least rules unchanged | Implemented |
 
 ---
 
@@ -379,7 +382,7 @@ Note: The dialog opens from the screener builder in `gui/screener_panel.py`.
 | Relative Strength | 10 | 001–005 | 5 |
 | AI Stock Ranking (Phase 1) | 11 | 013.001–008 | 8 |
 | AI Transparency Transcript | 12 | 014.001–008 | 8 |
-| Indicator Catalogue & Rules | 13 | 015.001–017 | 17 |
+| Indicator Catalogue & Rules | 13 | 015.001–019 | 19 |
 | Price Action Patterns & Rules | 14 | 016.001–015 | 15 |
 | Accumulation / Distribution | 15 | 017.001–013 | 13 |
 | AI Ranking Stock Context | 16 | 018.001–007 | 7 |

@@ -288,4 +288,5 @@ Short, living task list. Keep each description ≤ 50 words; cite module + prior
 | T277 | GUI — User check: Charts → A (1D), Key Levels show major levels like 164, 157, 141, 132, 125, 110, 96 and Above "—"; Show on chart draws them; try a few other stocks for clutter. | `gui/chart_inspector.py` | Medium | Open |
 | T278 | GUI — User check: Dashboard → Market chip shows Breadth Heat Calendar, Rotation Map (Play, slider) and sector bars; hover a square; restart opens on Market; candle update refreshes it. | `gui/market_page.py` | Medium | Open |
 | T279 | BKT — User check: rerun the 02-01-2019 backtest with the RS-rule screener (exe or run_gui); press Download once with TWS on so ODFL's older days fill. | `backtest/steps/stocks.py` | Medium | Open |
+| T280 | SCR — User check: Screener → edit Breakdown_Price shows Breakdown (10 bars) and RS ≤ 75; fix WTrend_DTrigger Short exit (EMA 1w, OR) and backtest it with Breakdown_Price. | `core/indicator_rules/_catalogue.py` | Medium | Open |
 | T267 | Tests — Fix 6 old failing tests: `test_manual_picks.py` (4) and `test_preset.py` T17/T18 (2); they fail on main too. | `tests/gui/`, `tests/screener/` | Low | Open |

@@ -15,7 +15,7 @@ from us_swing.core.indicator_rules import (
 )
 
 _RELEASE_1 = [
-    "price", "atr_pct", "rsi", "breakout", "volume_ratio", "rvol_1d", "rs_index",
+    "price", "atr_pct", "rsi", "breakout", "breakdown", "volume_ratio", "rvol_1d", "rs_index",
     "ema_20", "ema_50", "ema_100", "ema_200", "price_ema_20", "price_ema_50",
     "price_ema_100", "macd", "macd_hist", "macd_signal", "ppo", "ppo_hist",
     "ppo_signal", "market_cap",
@@ -66,8 +66,8 @@ def test_unknown_category_refused() -> None:
 
 
 def test_release_1_indicators_available() -> None:
-    """UT-SCR-015.013.M23.T01: all 21 release-1 indicators exist and are available."""
-    assert len(_RELEASE_1) == 21
+    """UT-SCR-015.013.M23.T01: all 22 release-1 indicators exist and are available (Breakdown added by SRD-SCR-015.018)."""
+    assert len(_RELEASE_1) == 22
     for indicator_id in _RELEASE_1:
         assert get_spec(indicator_id).available, indicator_id
 
