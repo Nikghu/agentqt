@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-23
 **Project:** US Swing Trading System
 
+> v1.68.0: MD-GUI-026.005.M03 `key_levels()` finds major levels (SRD-GUI-026.014).
 > v1.67.9: MD-GUI-030.014.M02 added — first trade date in Universe status and plan (ISS-BKT-0005).
 > v1.67.8: MD-GUI-046.003.M02 Check reads Backtest Data for S&P 500 stocks.
 > v1.67.7: MD-GUI-046.007.M03 functions lose the user part (user decision 2026-11-23: one shared folder, no user part).

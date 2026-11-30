@@ -228,23 +228,46 @@ def test_old_pattern_not_listed():
     assert "Bullish Engulfing" not in names
 
 
-def test_nearest_swing_levels(qtbot):
-    """UT-GUI-026.009.M03.T01: Nearest swing levels."""
-    assert key_levels(_levels_bars()) == ([135.0], [120.0, 110.0])
+def _path_bars(*points: int) -> list[dict[str, float]]:
+    """Bars whose close walks one dollar a bar through ``points``; high/low ±0.5."""
+    closes = [float(points[0])]
+    for target in points[1:]:
+        step = 1 if target > closes[-1] else -1
+        closes += [float(c) for c in range(int(closes[-1]) + step, target + step, step)]
+    return [{"time": i, "open": c, "high": c + 0.5, "low": c - 0.5, "close": c,
+             "volume": 1_000.0} for i, c in enumerate(closes)]
+
+
+def test_major_levels_merged(qtbot):
+    """UT-GUI-026.014.M03.T01: Major levels merged."""
+    bars = _path_bars(100, 130, 110, 128, 115)
+    assert key_levels(bars) == ([129.5], [109.5, 99.5])
     section = KeyLevelsSection()
     qtbot.addWidget(section)
     sent: list[list[float]] = []
     section.levels_changed.connect(sent.append)
-    section.set_context(ChartContext("NVDA", "1d", _levels_bars()))
-    assert section.above_lbl.text() == "135.00" and section.below_lbl.text() == "120.00, 110.00"
+    section.set_context(ChartContext("NVDA", "1d", bars))
+    assert section.above_lbl.text() == "129.50" and section.below_lbl.text() == "109.50, 99.50"
     assert sent[-1] == []
     section.show_box.setChecked(True)
-    assert sent[-1] == [135.0, 120.0, 110.0]
+    assert sent[-1] == [129.5, 109.5, 99.5]
 
 
-def test_key_levels_too_few_bars():
-    """UT-GUI-026.009.M03.T02: Too few bars give no levels."""
-    assert key_levels(_levels_bars()[:5]) == ([], [])
+def test_no_level_above_new_high(qtbot):
+    """UT-GUI-026.014.M03.T02: Nothing above at a new high."""
+    bars = _path_bars(100, 130, 110, 140)
+    assert key_levels(bars) == ([], [130.5, 109.5, 99.5])
+    section = KeyLevelsSection()
+    qtbot.addWidget(section)
+    section.set_context(ChartContext("NVDA", "1d", bars))
+    assert section.above_lbl.text() == "—"
+
+
+def test_key_levels_flat_or_too_few_bars():
+    """UT-GUI-026.014.M03.T03: Flat or too few bars give no levels."""
+    flat = [{**bar, "high": 125.0, "low": 125.0} for bar in _levels_bars()]
+    assert key_levels(flat) == ([], [])
+    assert key_levels(_levels_bars()[:1]) == ([], [])
 
 
 def test_too_few_bars(qtbot):

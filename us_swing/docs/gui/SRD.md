@@ -5,6 +5,7 @@
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.152.0: SRD-GUI-026.014 added and approved by user 2026-11-29 (chat) — Key Levels show all major levels; supersedes the minor-swing rule of SRD-GUI-026.009.
 > v2.151.0: SRD-GUI-030.014 added and approved by user 2026-11-28 (chat) — late-listed stocks complete from their IBKR first trade date (ISS-BKT-0005).
 > v2.150.0: SRD-GUI-031.097, SRD-GUI-013.025 and SRD-GUI-006.024 added and approved by user 2026-11-28 (chat) — Grow with P&L tick boxes.
 > v2.149.0: SRD-GUI-031.096 added and approved by user 2026-11-28 (chat) — Cumulative P&L % and Sector in the Trade list.
@@ -678,6 +679,7 @@
 | SRD-GUI-026.011 | FO-GUI-026 | Should | A drawing bar offers horizontal line, trend line, rectangle and delete all, drawn with chart primitives. | mouse | drawings | Phase 3; Esc cancels a drawing in progress | Implemented |
 | SRD-GUI-026.012 | FO-GUI-026 | Must | Drawings are saved per symbol and timeframe in SQLite and redrawn when that chart loads. | drawings | `chart_drawings` rows | Phase 3; save failure logs and keeps the drawing on screen | Implemented |
 | SRD-GUI-026.013 | FO-GUI-026 | Must | When Charts opens, it shows the first stock of the first non-empty tab in the order Trades, Screener, Watchlist; the empty chart shows only when all three are empty. | open trades, screener results, watchlist | selected tab, loaded chart | User's own tab, row or open request is never overridden; tab no longer remembered (supersedes "Tab remembered" in SRD-GUI-026.002) | Implemented |
+| SRD-GUI-026.014 | FO-GUI-026 | Should | Key Levels lists every major level in the loaded bars: zigzag turns of 4 average true ranges, merged when within 1.5. | bars | above and below lists, lines | Supersedes the three nearest minor swings of SRD-GUI-026.009; Above shows "—" when no level is above the close | Implemented |
 
 ## FO-GUI-027 — Settings Dialog
 

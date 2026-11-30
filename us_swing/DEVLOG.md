@@ -2,6 +2,18 @@
 
 ---
 
+## [20261129] GUI — Charts Key Levels show major levels
+
+- Type: Feature
+- FO(s): FO-GUI-026
+- RN: RN-GUI-2.13.0-20261129
+- Artifacts updated: SRD-GUI-026.014 (new, supersedes .009 rule), DD, MD note, UTCD (026.014.M03.T01–T03 replace 026.009.M03.T01–T02), TRACE, Code (gui/chart_inspector.py), Tests, RN, CONTEXT, DEVLOG, TODO T277
+- Decisions (user, 2026-11-29): show all major levels; replace the minor levels; Above shows "—" at a new high
+- Method: zigzag turns of 4 × average true range %, merged within 1.5 ×; tried 3-bar/10-bar pivots (12–20 levels, too many) and fixed 10% zigzag (does not suit calm vs fast stocks); A gives 7 levels close to the user's hand-drawn lines
+- Also answered: backtest screener for a session uses daily bars up to the previous trading day's close; market cap is today's value (user: no fix needed)
+
+---
+
 ## [20261128] BKT + GUI — ISS-BKT-0005 late-listed stocks: IBKR first trade date
 
 - Type: Bugfix
