@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.61.0: UT-GUI-026.014.M03.T01–T03 added; UT-GUI-026.009.M03.T01–T02 replaced by them — major key levels (user asked 2026-11-29).
 > v1.60.1: UT-GUI-030.006.M01.T04–T05 removed and UT-GUI-030.001.M01.T02 changed — progress line shows no time left (user asked 2026-11-28).
 > v1.60.0: UT-GUI-030.014.M02.T01–T02 added — first trade date (ISS-BKT-0005).
 > v1.59.0: UT-GUI-031.094.M04.T01 added — Same stocks and Edge rows.
@@ -890,8 +891,9 @@ Test files:
 | UT-GUI-026.008.M03.T02 | MD-GUI-026.005.M03 | Negative | Old pattern not listed | engulfing 10 bars ago only | no Bullish Engulfing hit | Pass |
 | UT-GUI-026.008.M01.T03 | MD-GUI-026.001.M01 | Positive | Inspector markers and levels reach the chart | emit markers and levels | chart studies hold both | Pass |
 | UT-GUI-026.008.M03.T04 | MD-GUI-026.005.M03 | Positive | Pattern eye shows and hides its marker | click a pattern's eye twice | no markers, then that one marker, then none | Pass |
-| UT-GUI-026.009.M03.T01 | MD-GUI-026.005.M03 | Positive | Nearest swing levels | bars with pivots 110, 120, 135 and close 125; tick Show on chart | above [135]; below [120, 110]; `levels_changed` [] then all three | Pass |
-| UT-GUI-026.009.M03.T02 | MD-GUI-026.005.M03 | Edge | Too few bars give no levels | 5 bars | ([], []) | Pass |
+| UT-GUI-026.014.M03.T01 | MD-GUI-026.005.M03 | Positive | Major levels merged | path 100 → 130 → 110 → 128 → 115; tick Show on chart | above [129.5]; below [109.5, 99.5]; `levels_changed` [] then all three | Pass |
+| UT-GUI-026.014.M03.T02 | MD-GUI-026.005.M03 | Edge | Nothing above at a new high | path 100 → 130 → 110 → 140 | above [] shown as "—"; below [130.5, 109.5, 99.5] | Pass |
+| UT-GUI-026.014.M03.T03 | MD-GUI-026.005.M03 | Edge | Flat or too few bars give no levels | 40 flat bars; 1 bar | ([], []) | Pass |
 | UT-GUI-026.010.M01.T01 | MD-GUI-026.001.M01 | Positive | Send to Execution sends the plan | plan 100 / 95 / 110; click Send; `send_chart_plan` returns None | called with "NVDA", 100, 95, 110; `execution_requested("NVDA")`; no message | Pass |
 | UT-GUI-026.010.M01.T02 | MD-GUI-026.001.M01 | Negative | Refused send shows message | `send_chart_plan` returns "NVDA already has an open chart plan trade" | message shown; no `execution_requested` | Pass |
 | UT-GUI-026.012.M04.T01 | MD-GUI-026.012.M04 | Positive | Save and load drawings | in-memory SQLite; save trend + hline for NVDA 1d | load NVDA 1d returns both with same points | Pass |

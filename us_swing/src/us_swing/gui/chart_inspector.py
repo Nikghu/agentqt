@@ -45,9 +45,8 @@ _SPIN_W = 110
 _PERIOD = 14
 _REL_VOL_BARS = 20
 PATTERN_LOOKBACK = 5
-_PIVOT_WING = 3
-_PIVOT_WINDOW = 120
-_LEVEL_COUNT = 3
+_LEVEL_TURN_ATR = 4.0
+_LEVEL_MERGE_ATR = 1.5
 
 Candle = Mapping[str, float]
 
@@ -178,24 +177,62 @@ def pattern_hits(candles: Sequence[Candle],
     return sorted(hits, key=lambda h: (h.bars_ago, h.name))
 
 
-def key_levels(candles: Sequence[Candle], wing: int = _PIVOT_WING,
-               window: int = _PIVOT_WINDOW,
-               count: int = _LEVEL_COUNT) -> tuple[list[float], list[float]]:
-    """Nearest swing levels above and below the last close (pivots ``wing`` bars each side)."""
-    if len(candles) < 2 * wing + 2:
+def _turns(highs: npt.NDArray[np.float64], lows: npt.NDArray[np.float64],
+           move: float) -> list[float]:
+    """Prices where the trend turned after price moved back by ``move`` (a fraction)."""
+    turns: list[float] = []
+    up: bool | None = None
+    top = bottom = 0
+    for i in range(1, len(highs)):
+        if up is None:
+            top = i if highs[i] > highs[top] else top
+            bottom = i if lows[i] < lows[bottom] else bottom
+            if highs[i] >= lows[bottom] * (1 + move):
+                turns.append(float(lows[bottom]))
+                up, top = True, i
+            elif lows[i] <= highs[top] * (1 - move):
+                turns.append(float(highs[top]))
+                up, bottom = False, i
+        elif up:
+            if highs[i] >= highs[top]:
+                top = i
+            elif lows[i] <= highs[top] * (1 - move):
+                turns.append(float(highs[top]))
+                up, bottom = False, i
+        elif lows[i] <= lows[bottom]:
+            bottom = i
+        elif highs[i] >= lows[bottom] * (1 + move):
+            turns.append(float(lows[bottom]))
+            up, top = True, i
+    return turns
+
+
+def _merge(prices: list[float], gap: float) -> list[float]:
+    """Group sorted prices within ``gap`` (a fraction) of each group's first; return the means."""
+    groups: list[list[float]] = []
+    for price in sorted(prices):
+        if groups and price <= groups[-1][0] * (1 + gap):
+            groups[-1].append(price)
+        else:
+            groups.append([price])
+    return [round(sum(g) / len(g), 2) for g in groups]
+
+
+def key_levels(candles: Sequence[Candle]) -> tuple[list[float], list[float]]:
+    """Major levels above and below the last close, nearest first (SRD-GUI-026.014)."""
+    if len(candles) < 2:
         return [], []
-    bars = candles[-window:]
-    highs, lows = _column(bars, "high"), _column(bars, "low")
-    pivots: set[float] = set()
-    for i in range(wing, len(bars) - wing):
-        span = slice(i - wing, i + wing + 1)
-        if highs[i] == highs[span].max():
-            pivots.add(round(float(highs[i]), 2))
-        if lows[i] == lows[span].min():
-            pivots.add(round(float(lows[i]), 2))
-    close = float(bars[-1]["close"])
-    above = sorted(p for p in pivots if p > close)[:count]
-    below = sorted((p for p in pivots if p < close), reverse=True)[:count]
+    highs, lows = _column(candles, "high"), _column(candles, "low")
+    closes = _column(candles, "close")
+    prev = np.concatenate((closes[:1], closes[:-1]))
+    ranges = np.maximum(highs, prev) - np.minimum(lows, prev)
+    atr = float(np.mean(ranges / closes))
+    if not atr > 0:
+        return [], []
+    levels = _merge(_turns(highs, lows, _LEVEL_TURN_ATR * atr), _LEVEL_MERGE_ATR * atr)
+    close = float(closes[-1])
+    above = sorted(p for p in levels if p > close)
+    below = sorted((p for p in levels if p < close), reverse=True)
     return above, below
 
 
@@ -504,7 +541,7 @@ def _style_eye(eye: QToolButton) -> None:
 
 
 class KeyLevelsSection(QWidget):
-    """Nearest swing highs and lows; can draw them on the chart (SRD-GUI-026.009)."""
+    """Major price levels; can draw them on the chart (SRD-GUI-026.009, .014)."""
 
     key = "levels"
     title = "Key Levels"
@@ -522,8 +559,9 @@ class KeyLevelsSection(QWidget):
         self.rows.grid.addWidget(self.below_lbl, 1, 1)
         for key in ("above", "below"):
             self.rows.values[key].hide()
-        self.above_lbl.setAlignment(Qt.AlignmentFlag.AlignRight)
-        self.below_lbl.setAlignment(Qt.AlignmentFlag.AlignRight)
+        for lbl in (self.above_lbl, self.below_lbl):
+            lbl.setAlignment(Qt.AlignmentFlag.AlignRight)
+            lbl.setWordWrap(True)
         box.addWidget(self.rows)
         self.show_box = QCheckBox("Show on chart")
         self.show_box.toggled.connect(self._emit)
