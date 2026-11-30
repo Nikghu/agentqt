@@ -5,6 +5,7 @@
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.153.0: Section FO-GUI-048 added — SRD-GUI-048.001–.006 (Dashboard Market page), approved by user 2026-11-30 (chat).
 > v2.152.0: SRD-GUI-026.014 added and approved by user 2026-11-29 (chat) — Key Levels show all major levels; supersedes the minor-swing rule of SRD-GUI-026.009.
 > v2.151.0: SRD-GUI-030.014 added and approved by user 2026-11-28 (chat) — late-listed stocks complete from their IBKR first trade date (ISS-BKT-0005).
 > v2.150.0: SRD-GUI-031.097, SRD-GUI-013.025 and SRD-GUI-006.024 added and approved by user 2026-11-28 (chat) — Grow with P&L tick boxes.
@@ -942,3 +943,14 @@ Builds on FO-EXE-022. Every popup row comes from the indicator file; the screen 
 |---|---|---|---|---|---|---|---|
 | SRD-GUI-047.001 | FO-GUI-047 | Should | Settings → Universe shows Added and Left columns for each S&P 500 stock. | full stock list | two date columns | Dates as DD-MM-YYYY; a missing date shows "—" | Implemented |
 | SRD-GUI-047.002 | FO-GUI-047 | Should | Stocks that left the index stay in the Universe table, greyed out, after the current stocks. | full stock list | greyed rows | The stock count counts current members and says how many left | Implemented |
+
+## FO-GUI-048 — Dashboard Market Page
+
+| ID | Parent | P | Description | In | Out | Constraints | Status |
+|---|---|---|---|---|---|---|---|
+| SRD-GUI-048.001 | FO-GUI-048 | Must | The KPI strip starts with Trading and Market chips; Market swaps the area under the strip for the Market page. | chip click | shown page | KPI strip stays on both; Comfort/Compact and Performance hide on Market; last page remembered | Implemented |
+| SRD-GUI-048.002 | FO-GUI-048 | Should | A Breadth Heat Calendar shows, per sector, the % of its current S&P 500 stocks closing above their 20-day average for the last 40 sessions. | daily closes, stock sectors | 11 rows × 40 squares, latest % per row | Red 0% to green 100%; a stock with under 20 closes is left out that day; hover shows date, % and stock count | Implemented |
+| SRD-GUI-048.003 | FO-GUI-048 | Should | A Rotation Map plots each sector ETF by trend and momentum against RSP with its last 10 sessions as a trail. | ETF and RSP daily closes | dots, trails, 4 quadrants | Ratio smoothed over 5 sessions; trend = 100 × ratio ÷ its 20-session mean; momentum = 100 × trend ÷ trend 5 sessions before; ETF with too few closes left out | Implemented |
+| SRD-GUI-048.004 | FO-GUI-048 | Should | Play steps the Rotation Map through its 10 sessions; a slider picks one session. | click, drag | map at that session, date label | Play from the first session; a second click pauses | Implemented |
+| SRD-GUI-048.005 | FO-GUI-048 | Should | The Market page shows the sector move bars against RSP with 1W, 1M and 3M chips. | range chip | ranked bars | Same as SRD-GUI-025.022 | Implemented |
+| SRD-GUI-048.006 | FO-GUI-048 | Must | Market views load from the candle database when the Market page opens and after each candle update. | candle database | refreshed views | Not on live ticks; a message shows when there are no candles | Implemented |

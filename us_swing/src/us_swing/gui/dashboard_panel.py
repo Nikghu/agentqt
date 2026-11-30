@@ -1,7 +1,7 @@
 """
 Module: MD-GUI-002.001.M01 — dashboard_panel.py
 Parent SRD: SRD-GUI-002.001 – SRD-GUI-002.008, SRD-GUI-025.001 – SRD-GUI-025.015,
-SRD-GUI-019.012 – SRD-GUI-019.017
+SRD-GUI-019.012 – SRD-GUI-019.017, SRD-GUI-048.001, SRD-GUI-048.006
 
 Dashboard: KPI strip and four tiles — open positions, market watch, trade history and
 P&L by strategy (tiled workspace, FO-GUI-025).
@@ -73,6 +73,7 @@ from us_swing.gui.dashboard_tiles import (
     TileGrid,
     table_rows,
 )
+from us_swing.gui.market_page import MarketPage
 from us_swing.gui.performance_band import ExposureView, PerformanceBand
 from us_swing.gui.screener_views import ChipGroup
 from us_swing.gui.sector_rotation import (
@@ -1392,6 +1393,9 @@ class DashboardPanel(QWidget):
         self._view_chips.changed.connect(self._on_view_chip)
         self._density_chips = ChipGroup([("Comfort", "comfort"), ("Compact", "compact")])
         self._density_chips.changed.connect(self._on_density_chip)
+        self._page_chips = ChipGroup([("Trading", "trading"), ("Market", "market")])
+        self._page_chips.changed.connect(self._on_page_chip)
+        self._kpi.tail.addWidget(self._page_chips)
         self._kpi.tail.addWidget(self._view_chips)
         self._kpi.tail.addWidget(self._density_chips)
 
@@ -1543,8 +1547,18 @@ class DashboardPanel(QWidget):
         main.setSpacing(GAP)
         main.setContentsMargins(0, 0, 0, 0)
         main.addWidget(card(self._kpi))
-        main.addWidget(self._perf_card)
-        main.addWidget(self._grid, 1)
+        trading = gutter(QWidget())
+        trading_box = QVBoxLayout(trading)
+        trading_box.setSpacing(GAP)
+        trading_box.setContentsMargins(0, 0, 0, 0)
+        trading_box.addWidget(self._perf_card)
+        trading_box.addWidget(self._grid, 1)
+        self._market = MarketPage(demo)
+        self._pages = QStackedWidget()
+        self._pages.addWidget(trading)
+        self._pages.addWidget(self._market)
+        main.addWidget(self._pages, 1)
+        demo.candle_db_status_changed.connect(lambda _info: self._refresh_market())
 
         self._drawer = _ExitDrawer(self)
         self._drawer.closed.connect(self._on_drawer_closed)
@@ -1614,6 +1628,23 @@ class DashboardPanel(QWidget):
         shown = str(self._settings.value("perf_shown", "true")).lower() == "true"
         self._perf_btn.setChecked(shown)
         self._perf_card.setVisible(shown)
+        market = str(self._settings.value("page", "trading")) == "market"
+        self._page_chips.buttons[1 if market else 0].setChecked(True)
+        self._on_page_chip()
+
+    # ── Trading / Market pages (SRD-GUI-048.001/.006) ─────────────────────────────
+
+    def _on_page_chip(self) -> None:
+        market = self._page_chips.value == "market"
+        self._settings.setValue("page", self._page_chips.value)
+        self._pages.setCurrentWidget(self._market if market else self._pages.widget(0))
+        self._density_chips.setVisible(not market)
+        self._perf_btn.setVisible(not market)
+        self._refresh_market()
+
+    def _refresh_market(self) -> None:
+        if self._pages.currentWidget() is self._market:
+            self._market.refresh()
 
     # ── Performance band (SRD-GUI-025.013/.014) ───────────────────────────────────
 

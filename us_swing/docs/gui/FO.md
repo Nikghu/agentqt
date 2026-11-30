@@ -1,12 +1,13 @@
 # Functional Overview — GUI Module (GUI)
 
 **Document ID:** FO-GUI
-**Version:** 2.39.0
+**Version:** 2.40.0
 **Traces To:** requirements.md §21, §22, §23.3, §24, §25, §28.1, §29.1, §32
 **Status:** Draft
 **Last Updated:** 2026-11-27
 **Project:** US Swing Trading System
 
+> v2.40.0: FO-GUI-048 added — Dashboard Market page (user, 2026-11-30).
 > v2.39.0: FO-GUI-047 added — Universe membership dates (user, 2026-11-27).
 > v2.38.1: FO-GUI-046 indicators shared by all users (user decision 2026-11-23: one shared folder, no user part).
 > v2.38.0: FO-GUI-046 adds easy-setup statements (user, 2026-11-23).
@@ -1126,3 +1127,23 @@ The system shall let a user manage their own indicators in the tool and use them
 1. MMM shows Added 04-03-1957 and no Left date.
 2. A stock that left on 24-11-2026 shows greyed out with Left 24-11-2026.
 3. A stock with no added date shows "—".
+
+---
+
+## FO-GUI-048: Dashboard Market Page
+
+**Status:** Approved (user, 2026-11-30)
+**Priority:** Should
+**Depends on:** FO-GUI-025 (Dashboard tiles)
+
+- The system shall add Trading and Market chips to the Dashboard KPI strip; Trading shows today's Dashboard, Market shows market views.
+- The system shall show a Breadth Heat Calendar: for each sector, the % of its S&P 500 stocks closing above their 20-day average, one square per session.
+- The system shall show a Rotation Map: each sector ETF's trend and momentum against RSP with a 10-session trail and a Play control.
+- The system shall show the sector move bars on the Market page.
+
+### Acceptance Criteria
+
+1. Clicking Market shows the calendar, the Rotation Map and the sector bars; the KPI strip stays.
+2. A sector whose stocks all close above their 20-day average shows 100% for that session.
+3. Play moves each sector's dot along its last 10 sessions.
+4. The app opens on the page used last.

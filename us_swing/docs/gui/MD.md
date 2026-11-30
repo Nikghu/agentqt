@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-23
 **Project:** US Swing Trading System
 
+> v1.69.0: MD-GUI-048.001.M01, MD-GUI-048.002.M02–.M03 added — Dashboard Market page.
 > v1.68.0: MD-GUI-026.005.M03 `key_levels()` finds major levels (SRD-GUI-026.014).
 > v1.67.9: MD-GUI-030.014.M02 added — first trade date in Universe status and plan (ISS-BKT-0005).
 > v1.67.8: MD-GUI-046.003.M02 Check reads Backtest Data for S&P 500 stocks.
@@ -495,3 +496,13 @@ Minimal GUI docs: design in DD-INF-013.001.D01.
 | MD ID | SRD | File | Purpose | Public API | Depends on | Async |
 |---|---|---|---|---|---|---|
 | MD-GUI-047.001.M01 | SRD-GUI-047.001 | `us_swing/src/us_swing/gui/settings_panel.py`, `gui/app_service.py` | Universe table Added and Left columns; left stocks greyed after current ones; count says how many left | `_build_universe_html()`, `AppService.get_sp500_history()` | `universe/store.py` | No |
+
+## FO-GUI-048 — Dashboard Market Page
+
+Minimal GUI docs: design in DD-GUI-048.001.D01.
+
+| MD ID | SRD | File | Purpose | Public API | Depends on | Async |
+|---|---|---|---|---|---|---|
+| MD-GUI-048.001.M01 | SRD-GUI-048.001 | `us_swing/src/us_swing/gui/dashboard_panel.py` | Trading and Market chips, page stack, remembered page, Market reload after candle updates | `DashboardPanel._on_page_chip()`, `_refresh_market()` | MD-GUI-048.002.M03 | No |
+| MD-GUI-048.002.M02 | SRD-GUI-048.002 | `us_swing/src/us_swing/core/market_breadth.py` | Sector breadth and Rotation Map maths | `sector_breadth()`, `rotation_trails()`, `SectorBreadth`, `BreadthRow`, `RotationTrail`, `CLOSES_NEEDED` | numpy, core.stock_context | No |
+| MD-GUI-048.002.M03 | SRD-GUI-048.002 | `us_swing/src/us_swing/gui/market_page.py` | Market page: Breadth Heat Calendar, Rotation Map with Play and slider, sector bars | `MarketPage` (`refresh()`, `refresh_bars()`), `BreadthCalendar`, `RotationMap`, `heat_colour()` | MD-GUI-048.002.M02, MD-GUI-025.022.M06, PyQt6 | No |

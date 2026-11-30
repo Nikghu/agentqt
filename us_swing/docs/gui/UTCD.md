@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.62.0: UT-GUI-048.* added — Dashboard Market page (11 cases).
 > v1.61.0: UT-GUI-026.014.M03.T01–T03 added; UT-GUI-026.009.M03.T01–T02 replaced by them — major key levels (user asked 2026-11-29).
 > v1.60.1: UT-GUI-030.006.M01.T04–T05 removed and UT-GUI-030.001.M01.T02 changed — progress line shows no time left (user asked 2026-11-28).
 > v1.60.0: UT-GUI-030.014.M02.T01–T02 added — first trade date (ISS-BKT-0005).
@@ -1312,3 +1313,19 @@ Test files:
 |---|---|---|---|---|---|---|
 | UT-GUI-047.001.M01.T01 | MD-GUI-047.001.M01 | Positive | Added and Left columns | one current, one left stock | page has Added and Left columns and both dates | Pass |
 | UT-GUI-047.002.M01.T01 | MD-GUI-047.001.M01 | Positive | Left stocks counted | 2 current, 1 left | meta text "2 stocks · 1 left"; left row marked | Pass |
+
+## FO-GUI-048 — Dashboard Market Page
+
+| ID | Module | Type | Objective | Input | Expected Output | Status |
+|---|---|---|---|---|---|---|
+| UT-GUI-048.001.M01.T01 | MD-GUI-048.001.M01 | Positive | Market chip switches pages | click Market, then Trading | Market page shown; Comfort/Compact and Performance hidden; page saved; back on Trading they show | Pass |
+| UT-GUI-048.001.M01.T02 | MD-GUI-048.001.M01 | Positive | Last page remembered | saved page market | Dashboard opens on Market | Pass |
+| UT-GUI-048.006.M01.T01 | MD-GUI-048.001.M01 | Negative | Candle update reloads only a shown Market page | candle update on Trading, then on Market | no load, then one more load | Pass |
+| UT-GUI-048.002.M02.T01 | MD-GUI-048.002.M02 | Positive | Share above average | XLK: one rising, one falling stock; XLE: one rising | XLK 50 %, 2 stocks; XLE 100 %; 11 rows | Pass |
+| UT-GUI-048.002.M02.T02 | MD-GUI-048.002.M02 | Edge | Short history left out | stock with 10 closes; empty sector; no RSP | counted 1; empty sector None; no sessions | Pass |
+| UT-GUI-048.003.M02.T01 | MD-GUI-048.002.M02 | Positive | Speeding-up sector leads | XLK speeding up, XLF steady rise, XLU flat vs flat RSP | XLK trend and momentum > 100; XLF trend > 100, momentum 100; XLU 100, 100 | Pass |
+| UT-GUI-048.003.M02.T02 | MD-GUI-048.002.M02 | Negative | Too few closes | ETF with 20 closes; no RSP | no dates, no trails | Pass |
+| UT-GUI-048.002.M03.T01 | MD-GUI-048.002.M03 | Positive | Refresh fills all views | 2 stocks, RSP, XLK, XLU | one call for stocks + sector symbols; XLK 100 %, XLU 0 %; 2 trails; slider at last session; 2 bars | Pass |
+| UT-GUI-048.002.M03.T02 | MD-GUI-048.002.M03 | Positive | Hover text and colours | one row, 40 % of 70 and an empty session | text with sector, date, % and count; "no stocks"; red 0 %, green 100 % | Pass |
+| UT-GUI-048.004.M03.T01 | MD-GUI-048.002.M03 | Positive | Play steps and pauses | click Play, two ticks, click again; tick at the end | starts at 0, step 2, paused; stops at last session | Pass |
+| UT-GUI-048.006.M03.T01 | MD-GUI-048.002.M03 | Negative | No candles | empty closes | empty views; Play off; no date | Pass |
