@@ -25,8 +25,8 @@ _log = logging.getLogger(__name__)
 class BenchmarkDataUnavailableError(Exception):
     def __init__(self, symbol: str) -> None:
         super().__init__(
-            f"Benchmark data for '{symbol}' is not available in price_1d."
-            " Run bootstrap_benchmark() first."
+            f"The RS rule needs {symbol} daily candles, which are not saved for this day."
+            f" Download {symbol} first"
         )
         self.symbol = symbol
 

@@ -145,7 +145,7 @@ class BacktestService:
             except Exception as exc:  # noqa: BLE001 — shown to the user as a message
                 errors.append(f"Screener preset could not be loaded: {exc}")
         if preset is not None:
-            errors += stocks.refusals(plan, preset, stocks.has_benchmark(self._store))
+            errors += stocks.refusals(plan, preset, stocks.benchmark_start(self._store))
         spy = [stocks.BENCHMARK] if preset and stocks.needs_benchmark(preset) else []
         days_total = days_cached = 0
         if not errors and preset is not None:

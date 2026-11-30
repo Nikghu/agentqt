@@ -81,13 +81,15 @@ def plan(
     out: list[Job] = []
     for symbol in [*daily_only, *(s for s in symbols if s not in daily_only)]:
         first_day = settings.start_date - (DAILY_ONLY_LEAD if symbol in daily_only else timedelta())
-        start = max(first_day, floors.get(symbol, first_day))
+        # SPY, RSP and the sector ETFs traded long before any start date (ISS-BKT-0006).
+        floor = None if symbol in daily_only else floors.get(symbol)
+        start = max(first_day, floor or first_day)
         for tf in ("1d",) if symbol in daily_only else _TIMEFRAMES:
             saved = coverage(symbol, tf)
             if delta_only:
                 tf_jobs = _forward(symbol, tf, saved[1], end) if saved is not None else []
             else:
-                tf_jobs = _missing(symbol, tf, start, end, saved, floors.get(symbol))
+                tf_jobs = _missing(symbol, tf, start, end, saved, floor)
                 if tf == "3m" and gaps:
                     tf_jobs += _gap_jobs(symbol, [d for d in gaps.get(symbol, ()) if d >= start])
             out.extend(sorted(tf_jobs, key=lambda j: j.end, reverse=True))

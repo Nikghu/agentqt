@@ -101,17 +101,28 @@ def needs_benchmark(preset_dict: dict[str, Any]) -> bool:
     return False
 
 
-def has_benchmark(store: BacktestStore) -> bool:
-    """True when SPY daily candles are in the store (the backtest is S&P 500 only)."""
-    return store.coverage(BENCHMARK, "1d") is not None
+def benchmark_start(store: BacktestStore) -> date | None:
+    """First saved SPY daily date; None when SPY is not in the store."""
+    saved = store.coverage(BENCHMARK, "1d")
+    return saved[0] if saved else None
 
 
-def refusals(plan: RunPlan, preset_dict: dict[str, Any], benchmark: bool) -> list[str]:
-    """Return plain messages for plans Step 1 cannot run (SRD-BKT-002.016, .018)."""
+def refusals(plan: RunPlan, preset_dict: dict[str, Any],
+             benchmark_from: date | None) -> list[str]:
+    """Return plain messages for plans Step 1 cannot run (SRD-BKT-002.016, .018, .092).
+
+    Args:
+        benchmark_from: First saved SPY daily date, or None when SPY is not saved.
+    """
     errors: list[str] = []
-    if needs_benchmark(preset_dict) and not benchmark:
+    if not needs_benchmark(preset_dict):
+        pass
+    elif benchmark_from is None:
         errors.append("This screener uses the RS rule, which compares stocks with SPY. "
                       "Its daily candles are not saved yet, so press Download first")
+    elif benchmark_from >= plan.period.start:
+        errors.append(f"This screener uses the RS rule, but SPY daily candles start on "
+                      f"{show_date(benchmark_from)}. Press Download, or pick a later start date")
     if preset_dict.get("timeframe", "1d") != "1d":
         errors.append("Weekly screener presets are not supported in backtest yet")
     if plan.screener.ai_ranking:
@@ -213,7 +224,7 @@ def run_stocks(
         StepRefused: weekly preset or AI ranking ticked.
         StepCancelled: ``cancel`` returned true.
     """
-    errors = refusals(plan, preset_dict, has_benchmark(store))
+    errors = refusals(plan, preset_dict, benchmark_start(store))
     if errors:
         raise StepRefused("; ".join(errors))
     report = progress or (lambda _done, _total: None)

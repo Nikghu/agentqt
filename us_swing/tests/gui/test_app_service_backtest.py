@@ -173,6 +173,19 @@ def test_plan_starts_at_first_trade(svc: Any) -> None:
     assert min(j.start for j in jobs if j.symbol == "AAPL") <= date(2020, 1, 2)
 
 
+def test_plan_drops_wrong_floor(svc: Any) -> None:
+    """UT-GUI-030.014.M02.T03: An old floor is ignored when IBKR's first trade date is before
+    the start date, so the older days are asked again (ISS-BKT-0006)."""
+    store = svc._bkt_store
+    BacktestDataSettings(start_date=date(2020, 1, 1)).save(store.root)
+    DownloadState(floors={"ODFL": date(2024, 5, 7)}, first_trade={"ODFL": date(1991, 10, 24)}
+                  ).save(store.root)
+
+    jobs = svc._backtest_plan(["ODFL"], delta=False)()
+
+    assert min(j.start for j in jobs if j.symbol == "ODFL") == date(2020, 1, 1)
+
+
 def test_missing_3m_day_is_partial(svc: Any) -> None:
     """UT-GUI-030.011.M02.T02: A stock covering the range but missing a 3m day inside it is
     partial, and the day is listed (ISS-BKT-0003)."""

@@ -8,6 +8,7 @@
 **Project:** US Swing Trading System
 
 
+> v1.28.0: SRD-BKT-001.021 and SRD-BKT-002.100 added and approved by user 2026-11-30 (chat) — no wrong SPY/ETF floors; RS rule checks SPY covers the start (ISS-BKT-0006).
 > v1.24.0: SRD-BKT-001.020 added and approved by user 2026-11-28 (chat) — IBKR first trade date stops pre-listing requests (ISS-BKT-0005).
 > v1.27.0: SRD-BKT-002.098–.099 added and approved by user 2026-11-28 (chat) — Grow with P&L (closed trades only) in the backtest.
 > v1.26.0: SRD-BKT-002.096–.097 added and approved by user 2026-11-27 (chat) — fair benchmark from the Added date, Edge numbers.
@@ -60,6 +61,7 @@
 | SRD-BKT-001.018 | FO-BKT-001 | Must | Download and delta also fetch daily candles for RSP and the 11 sector ETFs, and all daily-only symbols start 100 days before the start date. | S&P 500 list | RSP, sector ETF and SPY 1d in the store | Approved by user 2026-11-25 (chat); data for leading-sector ranking; no 3m | Implemented |
 | SRD-BKT-001.019 | FO-BKT-001 | Must | Every download, delta and fill asks for SPY, RSP and the sector ETFs before any S&P 500 stock. | job list | daily-only jobs first | Approved by user 2026-11-27 (chat); a paused download still has the index data | Implemented |
 | SRD-BKT-001.020 | FO-BKT-001 | Must | A full download asks IBKR once for each stock's first trade date, saves it, and never sends a request that ends before that date. | head timestamp per stock | `first_trade` in state.json; no pre-listing requests | Approved by user 2026-11-28 (chat, ISS-BKT-0005); delta runs do not ask; Fill selected keeps it | Implemented |
+| SRD-BKT-001.021 | FO-BKT-001 | Must | SPY, RSP and the sector ETFs never get a floor, and no floor is kept for a stock whose IBKR first trade date is on or before the asked start. | floors, first trade dates | older daily days asked again | Approved by user 2026-11-30 (chat, ISS-BKT-0006) | Implemented |
 
 ## FO-BKT-002 — Backtest Engine (Phase 0 · Foundation)
 
@@ -181,3 +183,4 @@
 | SRD-BKT-002.097 | FO-BKT-002 | Should | The report adds three stats: Same stocks return, Same stocks worst drop, and Edge (strategy return minus Same stocks return). | daily equity, benchmark | stats | Approved by user 2026-11-27 (chat); empty when there is no benchmark | Implemented |
 | SRD-BKT-002.098 | FO-BKT-002 | Must | With Grow with P&L on (the run's switch or the strategy's own tick), a strategy's limit is start capital × allocation % plus the net P&L of its own closed trades, never below 0. | start capital, closed trades | strategy limit | Per trade = limit × per-trade %; a loss shrinks the limit; replaces the Grow with P&L part of SRD-BKT-002.036; Approved by user 2026-11-28 (chat) | Implemented |
 | SRD-BKT-002.099 | FO-BKT-002 | Must | With Grow with P&L on for any strategy, free cash is start capital plus the net P&L of all closed trades minus the cost of open trades. | start capital, closed trades, open trades | free cash | Off keeps today's sizing exactly; Approved by user 2026-11-28 (chat) | Implemented |
+| SRD-BKT-002.100 | FO-BKT-002 | Must | A preset with an enabled RS rule stops Step 1 and the data check with one plain sentence naming SPY's first date when SPY starts on or after the start date. | preset, SPY coverage | message | Approved by user 2026-11-30 (chat, ISS-BKT-0006) | Implemented |

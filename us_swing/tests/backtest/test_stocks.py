@@ -231,6 +231,24 @@ def test_rs_rule_refused_without_spy(store: BacktestStore, tmp_path: Path) -> No
     assert message.count("SPY") == 1
 
 
+def test_rs_rule_refused_when_spy_starts_late() -> None:
+    """UT-BKT-002.100.M07.T01: SPY saved only from the start date on stops Step 1 with its date."""
+    plan = plan_for(_START, _END, _NAMES)
+
+    errors = stocks.refusals(plan, _rs_preset(), _START)
+
+    assert errors == ["This screener uses the RS rule, but SPY daily candles start on "
+                      "03-03-2025. Press Download, or pick a later start date"]
+
+
+def test_rs_rule_runs_when_spy_starts_earlier() -> None:
+    """UT-BKT-002.100.M07.T02: SPY saved from before the start date raises no refusal."""
+    plan = plan_for(_START, _END, _NAMES)
+
+    assert stocks.refusals(plan, _rs_preset(), date(2025, 2, 28)) == []
+    assert stocks.refusals(plan, rsi_preset(), _START) == []
+
+
 def test_worker_error_is_plain(monkeypatch: pytest.MonkeyPatch) -> None:
     """UT-BKT-002.019.M07.T01: A worker error comes back once, as plain text with the day."""
     class Doubling(Exception):
