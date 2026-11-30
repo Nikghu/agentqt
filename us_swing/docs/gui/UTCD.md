@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.62.2: UT-GUI-048.008.M01.T01 added and replaces UT-GUI-025.021.M02.T01 (Sector Rotation tab removed); UT-GUI-048.004.M03.T01 checks the Play icon's tip.
 > v1.62.1: UT-GUI-048.007.M03.T01 added — calendar axis dates.
 > v1.62.0: UT-GUI-048.* added — Dashboard Market page (11 cases).
 > v1.61.0: UT-GUI-026.014.M03.T01–T03 added; UT-GUI-026.009.M03.T01–T02 replaced by them — major key levels (user asked 2026-11-29).
@@ -848,7 +849,6 @@ Test files:
 | UT-GUI-025.020.M02.T01 | MD-GUI-025.001.M02 | Positive | Tile and right panel separate | tile TSLA; watchlist AAPL, NVDA | tile 1 row; right panel 2 rows | Pass |
 | UT-GUI-025.020.M02.T02 | MD-GUI-025.001.M02 | Positive | Tile accepts any stock | type pltr on tile | added to tile list, not watchlist | Pass |
 | UT-GUI-025.020.M02.T03 | MD-GUI-025.001.M02 | Positive | Screener add goes to watchlist | Screener add AAPL | watchlist add; tile list unchanged | Pass |
-| UT-GUI-025.021.M02.T01 | MD-GUI-025.001.M02 | Positive | Sector Rotation tab swaps view and tools | click Sector Rotation, then 1W, then Market Watch | sector view shown; range chips shown, watch tools hidden; reads 26 then 10 closes; back restores tools | Pass |
 | UT-GUI-025.021.M02.T02 | MD-GUI-025.001.M02 | Positive | Strategy P&L tab shows today's P&L list | click Strategy P&L, then Market Watch | P&L list shown; watch tools and range chips hidden; count reads "Today" until back on Market Watch | Pass |
 | UT-GUI-025.022.M06.T01 | MD-GUI-025.022.M06 | Positive | Moves ranked against RSP | RSP +2%, XLK +5%, XLE −1% | XLK +3.00, XLE −3.00; end date returned | Pass |
 | UT-GUI-025.022.M06.T02 | MD-GUI-025.022.M06 | Negative | Too few RSP closes | 3 closes, range 3; no data | no moves, empty date | Pass |
@@ -1328,6 +1328,7 @@ Test files:
 | UT-GUI-048.003.M02.T02 | MD-GUI-048.002.M02 | Negative | Too few closes | ETF with 20 closes; no RSP | no dates, no trails | Pass |
 | UT-GUI-048.002.M03.T01 | MD-GUI-048.002.M03 | Positive | Refresh fills all views | 2 stocks, RSP, XLK, XLU | one call for stocks + sector symbols; XLK 100 %, XLU 0 %; 2 trails; slider at last session; 2 bars | Pass |
 | UT-GUI-048.002.M03.T02 | MD-GUI-048.002.M03 | Positive | Hover text and colours | one row, 40 % of 70 and an empty session | text with sector, date, % and count; "no stocks"; red 0 %, green 100 % | Pass |
-| UT-GUI-048.004.M03.T01 | MD-GUI-048.002.M03 | Positive | Play steps and pauses | click Play, two ticks, click again; tick at the end | starts at 0, step 2, paused; stops at last session | Pass |
+| UT-GUI-048.004.M03.T01 | MD-GUI-048.002.M03 | Positive | Play steps and pauses | click Play, two ticks, click again; tick at the end | icon only, tip Pause; starts at 0, step 2, paused (tip Play); stops at last session | Pass |
 | UT-GUI-048.006.M03.T01 | MD-GUI-048.002.M03 | Negative | No candles | empty closes | empty views; Play off; no date | Pass |
 | UT-GUI-048.007.M03.T01 | MD-GUI-048.002.M03 | Positive | Date under every column | 4 sessions across Oct and Nov; column widths 30, 15, 8 | day per column and Oct / Nov at month start; every 2nd day at 15; months still at 8 | Pass |
+| UT-GUI-048.008.M01.T01 | MD-GUI-048.001.M01 | Positive | No Sector Rotation on Trading | open Dashboard | right tile chips Market Watch and Strategy P&L; no sector candle read | Pass |

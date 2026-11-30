@@ -73,12 +73,13 @@ def test_play_steps_and_pauses(qtbot):
     qtbot.addWidget(page)
     page.refresh()
     page.play_btn.click()
-    assert page.map.step == 0 and page.play_btn.text() == "Pause"
+    assert page.map.step == 0 and page.play_btn.toolTip() == "Pause"
+    assert page.play_btn.text() == ""
     page._on_tick()
     page._on_tick()
     assert page.map.step == 2 and page.slider.value() == 2
     page.play_btn.click()
-    assert page.play_btn.text() == "Play" and not page._timer.isActive()
+    assert page.play_btn.toolTip() == "Play" and not page._timer.isActive()
     page.slider.setValue(9)
     page._timer.start()
     page._on_tick()

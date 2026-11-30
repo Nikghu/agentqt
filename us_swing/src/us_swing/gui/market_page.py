@@ -16,7 +16,6 @@ from PyQt6.QtGui import QColor, QFont, QHelpEvent, QPainter, QPaintEvent, QPen, 
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QSlider,
     QToolTip,
     QVBoxLayout,
@@ -38,6 +37,7 @@ from us_swing.core.stock_context import (
 )
 from us_swing.gui.cards import GAP, card, gutter
 from us_swing.gui.dashboard_tiles import Tile
+from us_swing.gui.icons import icon_button, set_icon
 from us_swing.gui.screener_views import ChipGroup
 from us_swing.gui.sector_rotation import SectorRotationView
 from us_swing.gui.theme import C
@@ -285,8 +285,8 @@ class MarketPage(QWidget):
         calendar_tile.set_count("% of each sector's S&P 500 stocks above their 20-day average")
 
         self.map = RotationMap()
-        self.play_btn = QPushButton("Play")
-        self.play_btn.setFixedWidth(80)
+        self.play_btn = icon_button("play", "info", "Play")
+        self.play_btn.setFixedWidth(C.BTN_H)
         self.play_btn.clicked.connect(self._on_play)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.valueChanged.connect(self._on_slider)
@@ -364,7 +364,7 @@ class MarketPage(QWidget):
             self._stop()
             return
         self.slider.setValue(0)
-        self.play_btn.setText("Pause")
+        self._show_play(False)
         self._timer.start()
 
     def _on_tick(self) -> None:
@@ -375,4 +375,10 @@ class MarketPage(QWidget):
 
     def _stop(self) -> None:
         self._timer.stop()
-        self.play_btn.setText("Play")
+        self._show_play(True)
+
+    def _show_play(self, play: bool) -> None:
+        tip = "Play" if play else "Pause"
+        set_icon(self.play_btn, "play" if play else "pause", "info")
+        self.play_btn.setToolTip(tip)
+        self.play_btn.setAccessibleName(tip)

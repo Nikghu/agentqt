@@ -2,13 +2,13 @@
 
 ---
 
-## [20261130] GUI — Breadth calendar date under every column
+## [20261130] GUI — Breadth calendar dates, Sector Rotation off Trading, Play icon
 
 - Type: Bugfix
 - FO(s): FO-GUI-048
 - RN: RN-GUI-2.14.1-20261130
-- Artifacts updated: SRD-GUI-048.007, DD, UTCD (UT-GUI-048.007.M03.T01), TRACE, Code (gui/market_page.py), Tests, RN, DEVLOG
-- User: could not see the date of each column (only every 10th had one)
+- Artifacts updated: SRD-GUI-048.007–.008, DD, UTCD (UT-GUI-048.007.M03.T01, .008.M01.T01; UT-GUI-025.021.M02.T01 removed), TRACE, Code (gui/market_page.py, gui/dashboard_panel.py), Tests, RN, DEVLOG
+- User: could not see the date of each column (only every 10th had one); remove Sector Rotation from the Trading tile (already on Market); Play as an icon button
 
 ---
 
