@@ -13,7 +13,7 @@ from us_swing.core.market_breadth import CLOSES_NEEDED, BreadthRow, SectorBreadt
 from us_swing.core.stock_context import SECTOR_SYMBOLS
 from us_swing.data.models import AccountState
 from us_swing.execution.trade_cycle import StrategyPnlSummary
-from us_swing.gui.market_page import BreadthCalendar, MarketPage, heat_colour
+from us_swing.gui.market_page import BreadthCalendar, MarketPage, axis_labels, heat_colour
 from us_swing.gui.theme import C
 
 
@@ -73,12 +73,13 @@ def test_play_steps_and_pauses(qtbot):
     qtbot.addWidget(page)
     page.refresh()
     page.play_btn.click()
-    assert page.map.step == 0 and page.play_btn.text() == "Pause"
+    assert page.map.step == 0 and page.play_btn.toolTip() == "Pause"
+    assert page.play_btn.text() == ""
     page._on_tick()
     page._on_tick()
     assert page.map.step == 2 and page.slider.value() == 2
     page.play_btn.click()
-    assert page.play_btn.text() == "Play" and not page._timer.isActive()
+    assert page.play_btn.toolTip() == "Play" and not page._timer.isActive()
     page.slider.setValue(9)
     page._timer.start()
     page._on_tick()
@@ -100,6 +101,15 @@ def test_calendar_hover_text_and_colours(qtbot):
     assert heat_colour(0.0).name() == C.RED.lower()
     assert heat_colour(100.0).name() == C.GREEN.lower()
     assert heat_colour(None).name() == C.OVERLAY.lower()
+
+
+def test_calendar_axis_dates():
+    """UT-GUI-048.007.M03.T01: Every column gets its day; month shows at its first session."""
+    days = ("2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03")
+    assert axis_labels(days, 30) == [
+        (0, "29", "Oct"), (1, "30", ""), (2, "02", "Nov"), (3, "03", "")]
+    assert [day for _c, day, _m in axis_labels(days, 15)] == ["29", "", "02", ""]
+    assert [month for _c, _d, month in axis_labels(days, 8)] == ["Oct", "", "Nov", ""]
 
 
 # ── Dashboard page switch (MD-GUI-048.001.M01) ────────────────────────────────

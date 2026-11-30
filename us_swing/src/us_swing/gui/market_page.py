@@ -16,7 +16,6 @@ from PyQt6.QtGui import QColor, QFont, QHelpEvent, QPainter, QPaintEvent, QPen, 
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QSlider,
     QToolTip,
     QVBoxLayout,
@@ -38,6 +37,7 @@ from us_swing.core.stock_context import (
 )
 from us_swing.gui.cards import GAP, card, gutter
 from us_swing.gui.dashboard_tiles import Tile
+from us_swing.gui.icons import icon_button, set_icon
 from us_swing.gui.screener_views import ChipGroup
 from us_swing.gui.sector_rotation import SectorRotationView
 from us_swing.gui.theme import C
@@ -67,6 +67,23 @@ def heat_colour(share: float | None) -> QColor:
     return _mix(QColor(C.RED), mid, t * 2) if t < 0.5 else _mix(mid, QColor(C.GREEN), t * 2 - 1)
 
 
+def axis_labels(days: tuple[str, ...], cell_w: float) -> list[tuple[int, str, str]]:
+    """Column, day number and month name (first session of a month only) per session.
+
+    Narrow columns show every 2nd or 5th day number; month names always show.
+    """
+    step = 1 if cell_w >= 20 else 2 if cell_w >= 11 else 5
+    labels: list[tuple[int, str, str]] = []
+    month = 0
+    for col, iso in enumerate(days):
+        date = datetime.date.fromisoformat(iso)
+        new_month = date.month != month
+        month = date.month
+        labels.append((col, f"{date.day:02d}" if col % step == 0 else "",
+                       date.strftime("%b") if new_month else ""))
+    return labels
+
+
 def _empty(painter: QPainter, rect: QRectF) -> None:
     painter.setPen(QColor(C.MUTED))
     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, _NO_DATA)
@@ -77,7 +94,7 @@ class BreadthCalendar(QWidget):
 
     _LABEL_W = 150
     _VALUE_W = 46
-    _AXIS_H = 18
+    _AXIS_H = 32
     _SPACING = 2
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -153,11 +170,17 @@ class BreadthCalendar(QWidget):
                              Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                              "—" if latest is None else f"{latest:.0f}%")
         painter.setPen(QColor(C.MUTED))
-        axis_top = len(self.data.rows) * cell_h
-        for c in range(0, len(self.data.days), 10):
-            painter.drawText(QRectF(left + c * cell_w, axis_top, 80, self._AXIS_H),
-                             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                             _day(self.data.days[c])[:5])
+        axis_top = len(self.data.rows) * cell_h + 2
+        half = self._AXIS_H / 2
+        for c, day, month in axis_labels(self.data.days, cell_w):
+            x = left + c * cell_w
+            if day:
+                painter.drawText(QRectF(x, axis_top, cell_w - self._SPACING, half),
+                                 Qt.AlignmentFlag.AlignCenter, day)
+            if month:
+                painter.drawText(QRectF(x, axis_top + half, 60, half),
+                                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                                 month)
 
 
 class RotationMap(QWidget):
@@ -262,8 +285,8 @@ class MarketPage(QWidget):
         calendar_tile.set_count("% of each sector's S&P 500 stocks above their 20-day average")
 
         self.map = RotationMap()
-        self.play_btn = QPushButton("Play")
-        self.play_btn.setFixedWidth(80)
+        self.play_btn = icon_button("play", "info", "Play")
+        self.play_btn.setFixedWidth(C.BTN_H)
         self.play_btn.clicked.connect(self._on_play)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.valueChanged.connect(self._on_slider)
@@ -341,7 +364,7 @@ class MarketPage(QWidget):
             self._stop()
             return
         self.slider.setValue(0)
-        self.play_btn.setText("Pause")
+        self._show_play(False)
         self._timer.start()
 
     def _on_tick(self) -> None:
@@ -352,4 +375,10 @@ class MarketPage(QWidget):
 
     def _stop(self) -> None:
         self._timer.stop()
-        self.play_btn.setText("Play")
+        self._show_play(True)
+
+    def _show_play(self, play: bool) -> None:
+        tip = "Play" if play else "Pause"
+        set_icon(self.play_btn, "play" if play else "pause", "info")
+        self.play_btn.setToolTip(tip)
+        self.play_btn.setAccessibleName(tip)
