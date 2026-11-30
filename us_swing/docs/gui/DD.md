@@ -7,6 +7,7 @@
 **Last Updated:** 2026-09-17
 **Project:** US Swing Trading System
 
+> v1.37.0: DD-GUI-048.001.D01 added — Dashboard Market page.
 > v1.33.1: SRD-GUI-018.012 paragraph: AI Desk sub-menu wiring removed.
 > v1.33.0: AI Desk and Market Floor removed (user, 2026-11-17; docs/audit/DESK_REMOVAL_2026-11-17.md): DD-GUI-034 to DD-GUI-041 sections removed; the scheduler part of DD-GUI-034.068.D01 kept as DD-GUI-029.007.D01.
 > v1.32.1: DD-GUI-041.006.D01 updated after the GUI review (2026-11-16).
@@ -1911,3 +1912,15 @@ Layout "Library + slim table" was chosen by the user on 2026-10-22. All pattern 
 **Several open presets (SRD-GUI-044.008–.010).** `_open_ids` (saved as `open_presets`) lists the open presets; `_selected_preset_id` is the active one and is always in the list. The active preset uses `_open_section`; every other open preset gets an open `PresetRow` and `_preview_branch(pid)`: a no-selection `QListWidget#result_list` of `_ListRow`s from `_latest_rows(pid)` (latest saved run, cached in `_preview_rows`, cleared when that preset's run line refreshes or it is deleted, sorted by `_sort_key`). Clicking a preview stock makes its preset active and selects the symbol (`ListDetailView.select_symbol`). `TreeRow` emits `chevron_clicked` for a click on its chevron and `clicked` elsewhere: a row click activates, a chevron click opens or closes (`_toggle_preset`). Closing the active preset activates the last other open one, or `_clear_active()` empties the right side, header date and status line. Only the active row carries `active=true` for the highlight. The type and run-mode tags sit in the footer above the status line. A `WidthHandle` between the two cards drags the panel width (`_set_pane_width`, 300–600 px, default 380, saved as `pane_width`); below 380 px the SCREENER title hides so the header fits.
 
 **Removed.** `_set_pane_hidden`, the strip and show button, `_style_chips`, `_preset_list`, `_open_card`, `_sync_folded_rows`, `_add_section_header`, `_section_font`, the card and folded-row context menu handlers, `_STYLE_CHIPS`, `_PANE_STRIP_W`, the `open_preset` and `open_preset_head` QSS rules.
+
+## DD-GUI-048.001.D01 — Dashboard Market Page
+
+**Pages.** `DashboardPanel` puts the Performance card and the tile grid in page 0 of a `QStackedWidget` and `MarketPage` in page 1. `_page_chips` (Trading, Market) is the first widget in the KPI strip tail. `_on_page_chip` switches the page, hides `_density_chips` and `_perf_btn` on Market, saves `page` in QSettings and calls `_refresh_market`; `_restore_settings` sets the chip from the saved page. `candle_db_status_changed` also calls `_refresh_market`, which reloads only while the Market page is current.
+
+**Data.** `MarketPage.refresh` maps current S&P 500 stocks to sector ETFs through `GICS_TO_ETF`, then reads `CLOSES_NEEDED` (70) daily closes for those stocks plus RSP and the 11 ETFs with one `get_daily_closes` call (about 0.1 s for 506 symbols, so it runs on the GUI thread like the sector bars). The bars keep their own `get_daily_closes(SECTOR_SYMBOLS, days + 5)` call.
+
+**Breadth (`core/market_breadth.sector_breadth`).** Sessions are RSP's last 40 dates. For each stock with at least 20 closes, a 20-close rolling mean; on each session the stock counts as up when its close is above that mean. Each sector row holds up ÷ counted × 100 per session, or None when no stock was counted.
+
+**Rotation (`core/market_breadth.rotation_trails`).** For each ETF on RSP dates: ratio = ETF ÷ RSP, smoothed by a 5-session mean (raw daily values made trails jump about 2.6 times more); trend = 100 × ratio ÷ its 20-session mean; momentum = 100 × trend ÷ trend 5 sessions before; keep the last 10. An ETF with fewer than 38 shared closes is left out.
+
+**Drawing.** `BreadthCalendar` paints names, squares (red 0 % → grey 50 % → green 100 %, `heat_colour`), the latest % and a date every 10 sessions; a tooltip event shows `cell_text`. `RotationMap` centres both axes on 100 and scales each axis to 1.15 × the largest distance from 100; quadrants Improving (top left), Leading (top right), Lagging (bottom left), Weakening (bottom right) with labels in the outer corners; each trail is drawn up to `step`. Play resets the slider to 0 and a 450 ms `QTimer` steps it to the last session; a second click pauses.

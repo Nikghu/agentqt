@@ -2,6 +2,18 @@
 
 ---
 
+## [20261130] GUI — Dashboard Market page (Breadth Heat Calendar, Rotation Map)
+
+- Type: Feature
+- FO(s): FO-GUI-048
+- RN: RN-GUI-2.14.0-20261130
+- Artifacts updated: FO, SRD-GUI-048.001–.006, DD-GUI-048.001.D01, MD, UTCD (11 UT), TRACE, Code (gui/dashboard_panel.py, new gui/market_page.py, new core/market_breadth.py), Tests (tests/gui/test_market_page.py, tests/core/test_market_breadth.py), RN, CONTEXT, DEVLOG, TODO T278
+- Decisions (user, 2026-11-30): option A of 4 artifact mockups — Trading / Market chips first in the KPI strip, Market page with calendar on top, Rotation Map and sector bars below
+- Findings: 70 daily closes for 506 symbols load in 0.11 s, so no worker thread; raw daily ETF ÷ RSP ratios made trails jump (wiggle 6.6), 5-session smoothing gives 2.5
+- Also: rendered the page with real candles (Technology 30 %, Energy 19 % above 20-day average on 27-11-2026)
+
+---
+
 ## [20261129] GUI — Charts Key Levels show major levels
 
 - Type: Feature

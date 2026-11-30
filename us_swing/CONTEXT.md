@@ -2,12 +2,12 @@
 
 **Document:** CONTEXT.md
 **Project:** us_swing
-**Last Updated:** 2026-11-29 (Session 174, major key levels on `feat/gui-major-key-levels`)
+**Last Updated:** 2026-11-30 (Session 174, Dashboard Market page on `feat/gui-dashboard-market-page`)
 **Updated By:** Claude (Opus 5.5)
 
 ---
 
-**Current (Session 174, 2026-11-29, branch `feat/gui-major-key-levels`):** **Charts Key Levels show major levels (Feature, GUI; SRD-GUI-026.014 approved by user 2026-11-29 and Implemented; RN-GUI-2.13.0-20261129).** `key_levels()` now uses all loaded bars: zigzag turns of 4 × ATR %, merged within 1.5 × ATR %, every level listed, Above "—" at a new high. For A it gives 163.75, 157.06, 141.17, 131.62, 125.01, 109.67, 96.43 (user drew 160, 153, 143, 130, 110, 96). 3 new UT Pass, 91 chart tests pass. Also answered: backtest screener uses bars up to the previous day's close; market cap is today's value, user said no fix. **Next:** push / PR when the user says; user check T277.
+**Current (Session 174, 2026-11-30, branch `feat/gui-dashboard-market-page` from main; not pushed):** **Dashboard Market page (Feature, GUI; FO-GUI-048, SRD-GUI-048.001–.006 approved by user 2026-11-30 and Implemented; RN-GUI-2.14.0-20261130).** Trading and Market chips first in the KPI strip; Market page = Breadth Heat Calendar (sector % of S&P 500 stocks above 20-day average, 40 sessions), Rotation Map (sector ETF trend and momentum vs RSP, ratio smoothed 5 sessions, 10-session trail, Play and slider) and the sector bars. New `core/market_breadth.py` and `gui/market_page.py`. 11 new UT Pass, 67 related pass. Picked option A from two artifact mockups. **Also this session (merged PR #199, 29ae40e1):** Charts Key Levels show major levels (SRD-GUI-026.014, RN-GUI-2.13.0-20261129); answered: backtest screener uses bars up to the previous close; market cap is today's value, user said no fix. **Next:** push / PR when the user says; user checks T277, T278.
 
 **Previous (Session 173 cont., 2026-11-28, merged PR #198 d92893e8):** **Late-listed stocks and IBKR first trade date (Bugfix, BKT + GUI; ISS-BKT-0005; SRD-BKT-001.020, SRD-GUI-030.014 approved by user 2026-11-28 and Implemented; RN-BKT-1.20.0-20261128).** A full download asks IBKR's head timestamp once per stock, saves `first_trade` in state.json, skips requests before it, plan starts there even after Fill selected; Universe counts PLTR-type stocks complete. Also checked: re-runs of saved backtests on current code give identical results (Grow off changes nothing). TXT and TYL 3m gap 2024-11-04 → 2026-10-06 filled offline from NYSE (IBKR SMART has no intraday data there). Backtest data progress line: time left removed (user asked). 5 new UT Pass, 247 pass. **Next:** branch + commit + PR when the user says; user check T275.
 
