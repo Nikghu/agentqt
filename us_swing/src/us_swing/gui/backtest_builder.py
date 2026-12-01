@@ -236,7 +236,7 @@ class BacktestBuilder(QWidget):
             self._lead_range.addItem(text, value)
         self._lead_range.setCurrentIndex(self._lead_range.findData(SectorFilterSpec().range))
         self._lead_range.setFixedWidth(_FIELD_W)
-        self._lead_beat = QCheckBox("Must beat RSP")
+        self._lead_beat = QCheckBox("Beat RSP (longs) / trail RSP (shorts)")
         self._lead_beat.setChecked(True)
         self._lead_beat.setToolTip("Longs: sector above RSP. Shorts: sector below RSP")
         self.pages = self._build_pages()
@@ -279,7 +279,8 @@ class BacktestBuilder(QWidget):
                 card("Adjust the list", "Optional names to add or leave out, comma separated.",
                      [("Add stocks", self._add), ("Remove stocks", self._remove)]),
                 card("Leading sectors", "Longs enter only the strongest sectors against RSP, "
-                     "shorts only the weakest. Open trades are not affected.",
+                     "shorts only the weakest; each strategy's Direction decides which. "
+                     "Open trades are not affected.",
                      [(None, self._lead), ("Top sectors", self._lead_top),
                       ("Period", self._lead_range), ("", self._lead_beat)]),
             ),
