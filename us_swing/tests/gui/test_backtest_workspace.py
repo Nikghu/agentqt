@@ -711,7 +711,7 @@ def test_dates_follow_saved_data(qtbot: Any) -> None:
     builder.set_data_range((date(2023, 5, 1), date(2025, 10, 31)))
 
     plan = builder.plan()
-    assert (plan.period.start, plan.period.end) == (date(2024, 10, 31), date(2025, 10, 31))
+    assert (plan.period.start, plan.period.end) == (date(2023, 5, 1), date(2025, 10, 31))
     builder.set_data_range((date(2025, 6, 2), date(2025, 10, 31)))
     assert builder.plan().period.start == date(2025, 6, 2)
     assert builder._end.maximumDate().toPyDate() == date(2025, 10, 31)

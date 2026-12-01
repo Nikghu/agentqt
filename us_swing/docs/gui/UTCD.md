@@ -1,7 +1,7 @@
 # Unit Test Case Document â€” GUI Module (GUI)
 
 **Document ID:** UTCD-GUI
-**Version:** 1.62.4
+**Version:** 1.63.1
 **Traces To:** MD-GUI v1.7.0
 **Status:** Draft
 **Last Updated:** 2026-12-01
@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.63.1: UT-GUI-031.087.M02.T01 expects From = first saved day.
 > v1.63.0: UT-GUI-031.098.M02.T01 and UT-GUI-031.099.M09.T01 added; .092.M02.T01 and .093.M09.T01 retired; .093.M04.T01 chip names updated.
 > v1.62.4: UT-GUI-015.003.M04.T04 added — an in-use indicator name stops before the "in use" tag (ISS-GUI-0026).
 > v1.62.3: UT-GUI-031.079.M04.T03 added — a 0-trade run no longer crashes the report (ISS-GUI-0025).
@@ -1130,7 +1131,7 @@ Test files:
 | UT-GUI-031.085.M01.T01 | MD-GUI-031.003.M03 | Positive | No screener choice | click No screener, then Replay, then load the plan | skip in plan; preset, stocks per day, AI disabled; side menu text; load restores | Pass |
 | UT-GUI-031.085.M03.T01 | MD-GUI-031.003.M03 | Edge | Data check warning | 50 and 51 stocks, no screener | "Step 1: no screener"; warning line only at 51 | Pass |
 | UT-GUI-031.086.M02.T01 | MD-GUI-031.002.M02 | Positive | New plan start values | capital default 5,000, nothing else set | capital (5000,), daily loss 10, commission 0 | Pass |
-| UT-GUI-031.087.M02.T01 | MD-GUI-031.002.M02 | Positive | Untouched dates fill from saved data | range 2023-05-01 – 2025-10-31, then 2025-06-02 – 2025-10-31 | 2024-10-31 – 2025-10-31; then From 2025-06-02; max date 2025-10-31 | Pass |
+| UT-GUI-031.087.M02.T01 | MD-GUI-031.002.M02 | Positive | Untouched dates fill from saved data | range 2023-05-01 – 2025-10-31, then 2025-06-02 – 2025-10-31 | 2023-05-01 – 2025-10-31; then From 2025-06-02; max date 2025-10-31 | Pass |
 | UT-GUI-031.087.M02.T02 | MD-GUI-031.002.M02 | Edge | Picked dates only clamped | pick 2024-01-02 – 2024-06-28; narrower ranges; then no data | kept, then moved to 2024-03-01 – 2024-05-31; no data allows from 2000 | Pass |
 | UT-GUI-031.055.M03.T01 | MD-GUI-031.003.M03 | Positive | Open saved run | Stocks per day 1 in builder, saved All | 4 steps Done; Detail tab; 2 trades; 3 picks | Pass |
 | UT-GUI-031.055.M03.T02 | MD-GUI-031.003.M03 | Positive | Reports tab refresh | show Reports tab | list reloaded | Pass |

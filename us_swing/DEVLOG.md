@@ -2,6 +2,15 @@
 
 ---
 
+## [20261202] GUI — Backtest From date starts at first saved day
+
+- Type: Enhancement
+- FO(s): FO-GUI-031
+- Artifacts updated: SRD-GUI-031.087 (v2.150.1), UTCD UT-GUI-031.087.M02.T01 (v1.63.1), Code (gui/backtest_builder.py), Tests, TODO T283
+- User: wanted Period → From to default to the start of Backtest Data, not one year back
+
+---
+
 ## [20261201] BKT + GUI — Sector filter by Rotation Map box
 
 - Type: Feature

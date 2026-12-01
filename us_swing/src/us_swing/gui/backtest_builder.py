@@ -329,7 +329,7 @@ class BacktestBuilder(QWidget):
             edit.setDateRange(_qdate(first), _qdate(last))
         if span is not None and self._auto_dates:
             self._end.setDate(_qdate(last))
-            self._start.setDate(_qdate(max(first, last - datetime.timedelta(days=365))))
+            self._start.setDate(_qdate(first))
         self._setting_range = False
 
     def set_account_defaults(self, capital: float) -> None:
