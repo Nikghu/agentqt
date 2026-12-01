@@ -1,9 +1,9 @@
 # Traceability Matrix — MCP Server Module (MCP)
 
 **Document ID:** TRACE-MCP
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Project:** US Swing Trading System
-**Last Updated:** 2026-10-30
+**Last Updated:** 2026-12-01
 
 ---
 
@@ -18,6 +18,7 @@
 | FO-MCP-005 | SRD-MCP-005.001–003 | DD-MCP-005.001.D01 | MD-MCP-005.001.M01 | T01–T05 | `mcp/tools/execution_tools.py` | Draft |
 | FO-MCP-006 | SRD-MCP-006.001 | — | MD-MCP-006.001.M01 | T01–T02 | `mcp/tools/health_tools.py` | Draft |
 | FO-MCP-007 | SRD-MCP-007.001–.010 | None (minimal docs) | MD-MCP-007.001.M01, MD-MCP-007.004.M02 | UT-MCP-007.*: 8 tests (Pass) | `mcp/backtest_tools.py`, `mcp/jobs.py`, `mcp/__main__.py` | Implemented · RN-MCP-1.1.0-20261030 |
+| FO-MCP-008 | SRD-MCP-008.001–.006 | None (minimal docs) | MD-MCP-008.001.M01 | UT-MCP-008.*: 8 tests (Pass) | `mcp/preset_tools.py` | Implemented · RN-MCP-1.2.0-20261201 |
 
 ---
 
@@ -33,6 +34,7 @@
 | `mcp/tools/health_tools.py` | MD-MCP-006.001.M01 | SRD-MCP-006.001 | FO-MCP-006 |
 | `mcp/backtest_tools.py` | MD-MCP-007.001.M01 | SRD-MCP-007.001 | FO-MCP-007 |
 | `mcp/jobs.py` | MD-MCP-007.004.M02 | SRD-MCP-007.004 | FO-MCP-007 |
+| `mcp/preset_tools.py` | MD-MCP-008.001.M01 | SRD-MCP-008.001 | FO-MCP-008 |
 
 ---
 

@@ -434,7 +434,7 @@ Test files: `tests/core/test_indicator_catalogue.py` (M23), `tests/core/test_ind
 | UT-SCR-015.002.M23.T02 | MD-SCR-015.001.M23 | Negative | Out-of-range default is refused | `ParamSpec(default=0, min=1, max=5)` | raises `ValueError` | Pass |
 | UT-SCR-015.003.M23.T01 | MD-SCR-015.001.M23 | Positive | Category order matches FO list | `list(Category)` | Price … Others in FO order | Pass |
 | UT-SCR-015.003.M23.T02 | MD-SCR-015.001.M23 | Negative | Unknown category is refused | `Category("Crypto")` | raises `ValueError` | Pass |
-| UT-SCR-015.013.M23.T01 | MD-SCR-015.001.M23 | Positive | All release-1 indicators exist and are available | 21 release-1 ids | each `get_spec(id).available is True` | Pass |
+| UT-SCR-015.013.M23.T01 | MD-SCR-015.001.M23 | Positive | All release-1 indicators exist and are available | 22 release-1 ids | each `get_spec(id).available is True` | Pass |
 | UT-SCR-015.013.M23.T02 | MD-SCR-015.001.M23 | Negative | No release-1 entries in Dividends or Others | `CATALOGUE` | no spec with category Dividends or Others | Pass |
 | UT-SCR-015.014.M23.T01 | MD-SCR-015.001.M23 | Positive | Intraday entries are unavailable with reason | 6 intraday ids | `available False`; reason "needs intraday data" | Pass |
 | UT-SCR-015.014.M23.T02 | MD-SCR-015.001.M23 | Negative | Rule on an unavailable indicator is refused | config rule `rvol_5m` | `rules_from_config` raises `IndicatorRuleError` | Pass |
@@ -462,6 +462,9 @@ Test files: `tests/core/test_indicator_catalogue.py` (M23), `tests/core/test_ind
 | UT-SCR-015.009.M26.T04 | MD-SCR-015.009.M26 | Negative | Older cross does not count | cross at −3, above since | fail | Pass |
 | UT-SCR-015.009.M26.T05 | MD-SCR-015.009.M26 | Edge | Too few bars fails the rule | 10 bars, EMA 50 | `(False, None)` | Pass |
 | UT-SCR-015.009.M26.T06 | MD-SCR-015.009.M26 | Positive | Price above EMA | rising series, `ema_20` price above | pass | Pass |
+| UT-SCR-015.018.M26.T01 | MD-SCR-015.009.M26 | Positive | Breakdown below prior low | falling closes then 90 / 99; 3 bars | pass / fail / fail | Pass |
+| UT-SCR-015.019.M26.T01 | MD-SCR-015.009.M26 | Positive | RS at most, falling line | ranks 20/20/80, slope 20 | weak passes; rising and high rank fail | Pass |
+| UT-SCR-015.019.M26.T02 | MD-SCR-015.009.M26 | Negative | RS at least unchanged | rank 80, falling line | fail | Pass |
 | UT-SCR-015.010.M04.T01 | MD-SCR-002.001.M04 | Positive | All rules pass | 2 lenient rules | `(True, 1.0)` | Pass |
 | UT-SCR-015.010.M04.T02 | MD-SCR-002.001.M04 | Negative | One of two rules fails | 1 lenient + 1 impossible rule | `(False, 0.5)` | Pass |
 | UT-SCR-015.010.M04.T03 | MD-SCR-002.001.M04 | Edge | Disabled rule is ignored | impossible rule with `enabled False` | `(True, 1.0)` | Pass |

@@ -6,6 +6,7 @@
 **Status:** Draft
 **Last Updated:** 2026-05-06
 **Project:** US Swing Trading System
+> v2.6.1: M25 adds `n_bar_breakdown()`, M23 adds Breakdown and RS at most, M26 adds `rs_slope_down()` (SRD-SCR-015.018–.019).
 > v2.6.0: FO-SCR-018 modules M41 (`_company.py`), M42 (`_review.py`) added; M37, M10, M01 extended (SRD-SCR-020.001–.009).
 > v2.5.0: FO-SCR-017 modules M38 (`_news.py`), M39 (`_research.py`), M40 (`_cache.py`) added; M37, M06, M10, M01 extended (SRD-SCR-019.001–.007).
 > v2.4.0: FO-SCR-016 modules M35–M37 (`core/stock_context/`) added; M01, M06, M10 extended (SRD-SCR-018.001–.007).

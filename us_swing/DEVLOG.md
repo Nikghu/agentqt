@@ -2,6 +2,36 @@
 
 ---
 
+## [20261201] MCP — Screener preset tools (create, change after Yes)
+
+- Type: Feature
+- FO(s): FO-MCP-008
+- RN: RN-MCP-1.2.0-20261201
+- Artifacts updated: FO, SRD-MCP-008.001–.006, MD, UTCD, TRACE, Code (mcp/preset_tools.py, backtest_tools.py, __main__.py), Tests, RN, TODO T281
+- User: anyone with Claude Code can add a screener over MCP; edits ask Yes/No; no delete
+
+---
+
+## [20261130] SCR — Breakdown (N-bar low) rule and RS Index "at most"
+
+- Type: Feature
+- FO(s): FO-SCR-013
+- RN: RN-SCR-2.14.0-20261130
+- Artifacts updated: SRD-SCR-015.018–.019, MD note, UTCD, TRACE, Code (core/indicator_rules/_ta.py, _catalogue.py, _evaluate.py), Tests, RN, TODO T280
+- User: wanted a breakdown screener for a short strategy mirroring WTrend_DTrigger; both rules are user-selected in the preset rule editor
+
+---
+
+## [20261130] GUI — Backtest report crash on a 0-trade run
+
+- Type: Bugfix
+- FO(s): FO-GUI-031
+- RN: RN-GUI-2.14.2-20261130
+- Artifacts updated: ISS-GUI-0025, UTCD (UT-GUI-031.079.M04.T03), Code (gui/backtest_report_view.py), Tests, RN, DEVLOG
+- User: Bast_short gave 0 trades (Momentun_Price breakout picks never meet the short entry) and the report crashed; also asked for a breakdown screener (Breakdown_Price preset saved in user presets)
+
+---
+
 ## [20261130] BKT — RS-rule backtest stopped at Step 1 (SPY floor)
 
 - Type: Bugfix

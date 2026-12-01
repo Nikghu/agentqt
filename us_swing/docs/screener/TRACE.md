@@ -38,7 +38,7 @@
 | FO-SCR-009 | Backward Compatibility & v1 Migration | SRD-009.001–004 | 4 |
 | FO-SCR-010 | Relative Strength vs Benchmark | SRD-012.001–005 | 5 |
 | FO-SCR-011 | AI-Assisted Stock Ranking (Phase 1) | SRD-013.001–008 | 8 |
-| FO-SCR-013 | Indicator Catalogue and Rule-List Screening | SRD-015.001–017 | 17 |
+| FO-SCR-013 | Indicator Catalogue and Rule-List Screening | SRD-015.001–019 | 19 |
 | — | Cross-Cutting (Error, Performance) | SRD-010, 011 | 10 |
 | **Total** | — | — | **103** |
 
@@ -478,6 +478,8 @@ FO-011
 | SRD-015.009 | DD-SCR-015.009.D01 | MD-SCR-015.009.M26 | tests/core/test_indicator_evaluate.py | UT-SCR-015.009.M26.T01–T06 | Implemented |
 | SRD-015.010 | DD-SCR-015.009.D01 | MD-SCR-002.001.M04 | tests/screener/test_indicator_screener.py | UT-SCR-015.010.M04.T01–T04 | Implemented |
 | SRD-015.011 | DD-SCR-015.009.D01 | MD-SCR-002.001.M04 | tests/screener/test_indicator_screener.py | UT-SCR-015.011.M04.T01–T03 | Implemented |
+| SRD-015.018 | None (small change) | MD-SCR-015.001.M23 | tests/core/test_indicator_evaluate.py | UT-SCR-015.018.M26.T01 | Implemented |
+| SRD-015.019 | None (small change) | MD-SCR-015.009.M26 | tests/core/test_indicator_evaluate.py | UT-SCR-015.019.M26.T01–T02 | Implemented |
 | SRD-015.012 | DD-SCR-015.009.D01 | MD-SCR-002.001.M04, MD-SCR-003.001.M10 | test_indicator_screener.py, test_executor.py | UT-SCR-015.012.M04.T01–T02, .012.M10.T01 | Implemented |
 | SRD-015.013 | DD-SCR-015.001.D01 | MD-SCR-015.001.M23 | tests/core/test_indicator_catalogue.py | UT-SCR-015.013.M23.T01–T02 | Implemented |
 | SRD-015.014 | DD-SCR-015.001.D01 | MD-SCR-015.001.M23 | tests/core/test_indicator_catalogue.py | UT-SCR-015.014.M23.T01–T02 | Implemented |

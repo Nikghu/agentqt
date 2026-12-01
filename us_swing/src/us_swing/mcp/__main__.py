@@ -15,8 +15,9 @@ def main() -> None:
     logging.basicConfig(stream=sys.stderr, level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     from us_swing.mcp.backtest_tools import build_server, default_tools  # noqa: PLC0415
+    from us_swing.mcp.preset_tools import default_preset_tools  # noqa: PLC0415
 
-    build_server(default_tools()).run(transport="stdio")
+    build_server(default_tools(), default_preset_tools()).run(transport="stdio")
 
 
 if __name__ == "__main__":

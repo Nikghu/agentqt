@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.62.3: UT-GUI-031.079.M04.T03 added — a 0-trade run no longer crashes the report (ISS-GUI-0025).
 > v1.62.2: UT-GUI-048.008.M01.T01 added and replaces UT-GUI-025.021.M02.T01 (Sector Rotation tab removed); UT-GUI-048.004.M03.T01 checks the Play icon's tip.
 > v1.62.1: UT-GUI-048.007.M03.T01 added — calendar axis dates.
 > v1.62.0: UT-GUI-048.* added — Dashboard Market page (11 cases).
@@ -1150,6 +1151,7 @@ Test files:
 | UT-GUI-031.068.M03.T01 | MD-GUI-031.003.M03 | Positive | View switch | pill click; key 2 shortcut; set view in code; key 3 in a text field | view and pill follow; note text; text field keeps the key | Pass |
 | UT-GUI-031.079.M04.T01 | MD-GUI-031.040.M04 | Positive | Tear sheet parts | report with context | title and context; KPI notes; Entries and Strategy limit pills; 4 group cards | Pass |
 | UT-GUI-031.079.M04.T02 | MD-GUI-031.040.M04 | Negative | Value colours | Net P&L, Max drawdown, MAE, Sharpe | green, red, neutral, neutral | Pass |
+| UT-GUI-031.079.M04.T03 | MD-GUI-031.040.M04 | Edge | Zero trades | win rate unknown, 0 trades | blank win note, no crash | Pass |
 | UT-GUI-031.080.M13.T01 | MD-GUI-031.080.M13 | Edge | Empty chart | 1 day | message painted; no hover day | Pass |
 | UT-GUI-031.080.M13.T02 | MD-GUI-031.080.M13 | Positive | Benchmark hidden by default; key shows it | benchmark 5× strategy; click key twice | starts hidden; shown: $ axis top over 3×; hidden again: same axis | Pass |
 | UT-GUI-031.081.M13.T01 | MD-GUI-031.080.M13 | Positive | Pixel to day | left, right, middle, outside | 0, 59, middle day, None | Pass |

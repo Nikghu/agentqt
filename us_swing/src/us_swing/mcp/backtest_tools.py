@@ -23,6 +23,7 @@ from us_swing.backtest.steps import report
 from us_swing.backtest.universe import UniverseRecord
 from us_swing.core.backtest_bridge import PresetInfo
 from us_swing.mcp.jobs import JobManager
+from us_swing.mcp.preset_tools import PresetTools, register
 
 _log = logging.getLogger(__name__)
 
@@ -173,11 +174,13 @@ TOOL_NAMES = ("bt_catalog", "bt_estimate", "bt_run", "bt_status", "bt_cancel", "
               "bt_trades", "bt_compare")
 
 
-def build_server(tools: BacktestTools) -> FastMCP:
-    """Register the tools on a FastMCP server (SRD-MCP-007.001)."""
+def build_server(tools: BacktestTools, presets: PresetTools | None = None) -> FastMCP:
+    """Register the tools on a FastMCP server (SRD-MCP-007.001, SRD-MCP-008.001)."""
     server = FastMCP(SERVER_NAME)
     for name in TOOL_NAMES:
         server.add_tool(getattr(tools, name), name=name)
+    if presets is not None:
+        register(server, presets)
     return server
 
 

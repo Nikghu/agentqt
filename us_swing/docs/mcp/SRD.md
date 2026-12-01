@@ -1,10 +1,10 @@
 # Software Requirements Document — MCP Server Module (MCP)
 
 **Document ID:** SRD-MCP
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Traces To:** FO-MCP v1.0.0
 **Status:** Draft
-**Last Updated:** 2026-10-30
+**Last Updated:** 2026-12-01
 **Project:** US Swing Trading System
 
 ---
@@ -78,3 +78,18 @@
 | SRD-MCP-007.008 | FO-MCP-007 | Must | `bt_trades` returns one variant's trades, newest last. | run_id, variant, limit | trades | limit default 100, max 500 | Implemented |
 | SRD-MCP-007.009 | FO-MCP-007 | Must | `bt_compare` returns the compare stats for every variant of 1 to 10 saved runs. | run_ids | rows | Unknown run ids are listed as errors | Implemented |
 | SRD-MCP-007.010 | FO-MCP-007 | Must | Every tool returns `{"error": "<plain message>"}` on bad input or a failed step, never a stack trace. | any | error | Logged with the [Backtest MCP] prefix | Implemented |
+
+---
+
+## Section 8: Requirements for FO-MCP-008 — Screener Preset Tools
+
+> v1.2.0: SRD-MCP-008.001–.006 added and approved by user 2026-12-01 (chat).
+
+| ID | Parent | P | Description | In | Out | Constraints | Status |
+|---|---|---|---|---|---|---|---|
+| SRD-MCP-008.001 | FO-MCP-008 | Must | The `us_swing_backtest` server also registers the 4 screener preset tools. | stdio | tool list | Same process as the backtest tools | Implemented |
+| SRD-MCP-008.002 | FO-MCP-008 | Must | `scr_rules` lists every available rule with its conditions, value range and settings. | none | rules | From the shared rule catalogue | Implemented |
+| SRD-MCP-008.003 | FO-MCP-008 | Must | `scr_preset_get` returns a preset's name, description, timeframe, rules and a short summary. | preset_id, user_id | preset | `editable_rules` false for presets that mix several screeners | Implemented |
+| SRD-MCP-008.004 | FO-MCP-008 | Must | `scr_preset_create` saves a new rules preset at once, without asking the user. | name, rules, description, timeframe, styles | preset | Name must be new; rules checked against the catalogue | Implemented |
+| SRD-MCP-008.005 | FO-MCP-008 | Must | `scr_preset_update` asks the user Yes/No with the list of changes and saves only on Yes. | preset_id, rules, name, description, timeframe | preset or not saved | Client without popups is refused; own presets only | Implemented |
+| SRD-MCP-008.006 | FO-MCP-008 | Must | Preset tools return a plain error, never a stack trace, and ask nothing for a change that cannot be saved. | any | error | Logged with the [Screener MCP] prefix; no delete tool | Implemented |

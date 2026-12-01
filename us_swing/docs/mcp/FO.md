@@ -1,10 +1,10 @@
 # Functional Overview — MCP Server Module (MCP)
 
 **Document ID:** FO-MCP
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Traces To:** requirements.md §27
 **Status:** Draft
-**Last Updated:** 2026-10-30
+**Last Updated:** 2026-12-01
 **Project:** US Swing Trading System
 
 ---
@@ -125,3 +125,20 @@ MCP tool for monitoring:
 2. A run started from MCP shows in the app's Reports tab.
 3. Bad input returns `{"error": "<plain message>"}`, never a stack trace.
 4. Limits: 64 variants per plan, 2 running jobs, 30 minutes per job.
+
+---
+
+## FO-MCP-008: Screener Preset Tools
+
+**Priority:** Must
+**Source:** User request 2026-12-01 (chat): add or edit screeners through MCP; only edits ask the user
+
+- The system shall let an agent list the screener rules, read a preset, create a new rules preset and change an existing one.
+- A new preset shall be saved at once; a change shall be saved only after the user says Yes in the MCP client.
+- The system shall not offer a delete tool.
+
+### Acceptance Criteria
+
+1. `scr_rules`, `scr_preset_get`, `scr_preset_create` and `scr_preset_update` are listed on the same server.
+2. A preset made over MCP shows in the app's Screener list and runs like one made in the app.
+3. A change shows a Yes/No question listing what changes; No, closing it, or a client without popups saves nothing.

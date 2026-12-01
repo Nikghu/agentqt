@@ -77,3 +77,36 @@ def test_price_above_ema() -> None:
     closes = [100.0 + i for i in range(60)]
     passed, value = evaluate_rule(rule, "X", arrays_from_close(closes), _CTX)
     assert passed is True and value is not None and value < closes[-1]
+
+
+def test_breakdown_close_below_prior_low() -> None:
+    """UT-SCR-015.018.M26.T01: Breakdown passes only when the close is under the prior 10-bar low."""
+    rule = Rule("breakdown", Condition.IS_TRUE, params={"lookback": 10.0})
+    base = [100.0 - 0.1 * i for i in range(20)]
+
+    assert evaluate_rule(rule, "X", arrays_from_close([*base, 90.0]), _CTX)[0] is True
+    assert evaluate_rule(rule, "X", arrays_from_close([*base, 99.0]), _CTX)[0] is False
+    assert evaluate_rule(rule, "X", arrays_from_close([100.0, 99.0, 50.0]), _CTX)[0] is False
+
+
+def test_rs_at_most_with_falling_slope() -> None:
+    """UT-SCR-015.019.M26.T01: RS at most passes a low rank whose RS line fell."""
+    bench = arrays_from_close([100.0] * 30)
+    weak = arrays_from_close([100.0 - i for i in range(30)])
+    strong = arrays_from_close([100.0 + i for i in range(30)])
+    rule = Rule("rs_index", Condition.AT_MOST, 50.0, params={"slope_days": 20.0})
+    ctx = RuleContext(rs_ranks={"W": 20.0, "S": 20.0, "H": 80.0}, benchmark=bench)
+
+    assert evaluate_rule(rule, "W", weak, ctx) == (True, 20.0)
+    assert evaluate_rule(rule, "S", strong, ctx)[0] is False
+    assert evaluate_rule(rule, "H", weak, ctx)[0] is False
+
+
+def test_rs_at_least_still_needs_rising_slope() -> None:
+    """UT-SCR-015.019.M26.T02: RS at least is unchanged — a falling RS line fails."""
+    bench = arrays_from_close([100.0] * 30)
+    weak = arrays_from_close([100.0 - i for i in range(30)])
+    rule = Rule("rs_index", Condition.AT_LEAST, 50.0, params={"slope_days": 20.0})
+    ctx = RuleContext(rs_ranks={"W": 80.0}, benchmark=bench)
+
+    assert evaluate_rule(rule, "W", weak, ctx)[0] is False

@@ -102,6 +102,17 @@ def n_bar_breakout(close: FloatArray, lookback: int) -> FloatArray:
     return out
 
 
+def n_bar_breakdown(close: FloatArray, lookback: int) -> FloatArray:
+    """1.0 where the close is below the lowest close of the previous ``lookback`` bars."""
+    prior_low = np.full_like(close, np.nan)
+    if len(close) > lookback:
+        windows = np.lib.stride_tricks.sliding_window_view(close[:-1], lookback)
+        prior_low[lookback:] = windows.min(axis=1)
+    out = np.where(close < prior_low, 1.0, 0.0)
+    out[np.isnan(prior_low)] = np.nan
+    return out
+
+
 def _shift(series: FloatArray) -> FloatArray:
     out = np.full_like(series, np.nan)
     out[1:] = series[:-1]
