@@ -2,6 +2,16 @@
 
 ---
 
+## [20261201] BKT + GUI — Sector filter by Rotation Map box
+
+- Type: Feature
+- FO(s): FO-BKT-002, FO-GUI-031
+- RN: RN-BKT-1.22.0-20261201, RN-GUI-2.15.0-20261201
+- Artifacts updated: SRD-BKT-002.101–.102, SRD-GUI-031.098–.099, MD notes, UTCD, TRACE, Code (backtest/steps/sectors.py, spec.py, core/market_breadth.py, gui/backtest_builder.py, backtest_reports.py, backtest_report_view.py), Tests, RN, TODO T282
+- User: Top N / Must beat RSP was confusing for shorts; picked map boxes per side (defaults longs Leading + Improving, shorts Lagging + Weakening)
+
+---
+
 ## [20261201] GUI — Indicator list name no longer overlaps "in use" (ISS-GUI-0026)
 
 - Type: Bug fix

@@ -38,6 +38,7 @@ from PyQt6.QtWidgets import (
 from us_swing.backtest.spec import (
     AccountSpec,
     CostSpec,
+    QUADRANTS,
     Period,
     RunPlan,
     ScreenerSpec,
@@ -49,6 +50,7 @@ from us_swing.backtest.universe import UniverseRecord
 from us_swing.core.backtest_bridge import PresetInfo
 from us_swing.core.dates import QT_DATE_FMT, show_date
 from us_swing.gui.screener_views import ChipGroup
+from us_swing.gui.theme import C
 
 SECTIONS = (("run", "Run"), ("stocks", "Stocks"), ("screener", "Screener"),
             ("strategies", "Strategies"), ("account", "Account"))
@@ -60,6 +62,14 @@ _MODE_TEXT = {"sp500": "S&P 500", "sector": "Sectors", "names": "Names"}
 _NO_SCREENER_NOTE = "Every stock in Stocks is used every day, A to Z"
 _NO_SCREENER_TEXT = "None · every stock every day"
 _FIRST_DAY = datetime.date(2000, 1, 1)
+_BOX_TIPS = {
+    "leading": "Stronger than RSP and still gaining",
+    "improving": "Weaker than RSP but gaining",
+    "weakening": "Stronger than RSP but losing pace",
+    "lagging": "Weaker than RSP and still losing",
+}
+_BOX_COLOURS = {"leading": C.GREEN, "improving": C.BLUE, "weakening": C.YELLOW,
+                "lagging": C.RED}
 
 
 def _pydate(day: QDate) -> datetime.date:
@@ -224,21 +234,9 @@ class BacktestBuilder(QWidget):
         self._slippage.setSuffix(" bps")
         self._slippage.setValue(5)
         self._slippage.setFixedWidth(_FIELD_W)
-        self._lead = QCheckBox("Only trade leading sectors")
-        self._lead.setToolTip("Longs only in the strongest sectors against RSP, "
-                              "shorts only in the weakest")
-        self._lead_top = QSpinBox()
-        self._lead_top.setRange(1, 11)
-        self._lead_top.setValue(SectorFilterSpec().top_n)
-        self._lead_top.setFixedWidth(_FIELD_W)
-        self._lead_range = QComboBox()
-        for text, value in (("1 week", "1W"), ("1 month", "1M"), ("3 months", "3M")):
-            self._lead_range.addItem(text, value)
-        self._lead_range.setCurrentIndex(self._lead_range.findData(SectorFilterSpec().range))
-        self._lead_range.setFixedWidth(_FIELD_W)
-        self._lead_beat = QCheckBox("Beat RSP (longs) / trail RSP (shorts)")
-        self._lead_beat.setChecked(True)
-        self._lead_beat.setToolTip("Longs: sector above RSP. Shorts: sector below RSP")
+        self._lead = QCheckBox("Only trade in the sector boxes ticked below")
+        self._lead_boxes: dict[tuple[str, str], QCheckBox] = {}
+        self._lead_grid = self._build_lead_grid()
         self.pages = self._build_pages()
 
         for edit in (self._name, self._names_edit, self._add, self._remove):
@@ -257,9 +255,8 @@ class BacktestBuilder(QWidget):
         self._slippage.valueChanged.connect(self.changed)
         self._when.currentIndexChanged.connect(self.changed)
         self._lead.toggled.connect(self._on_lead)
-        self._lead_top.valueChanged.connect(self.changed)
-        self._lead_range.currentIndexChanged.connect(self.changed)
-        self._lead_beat.toggled.connect(self.changed)
+        for box in self._lead_boxes.values():
+            box.toggled.connect(self.changed)
         self._grow.toggled.connect(self.changed)
         self._on_mode()
         self._on_lead()
@@ -278,11 +275,11 @@ class BacktestBuilder(QWidget):
                       ("Names", self._names_edit)]),
                 card("Adjust the list", "Optional names to add or leave out, comma separated.",
                      [("Add stocks", self._add), ("Remove stocks", self._remove)]),
-                card("Leading sectors", "Longs enter only the strongest sectors against RSP, "
-                     "shorts only the weakest; each strategy's Direction decides which. "
-                     "Open trades are not affected.",
-                     [(None, self._lead), ("Top sectors", self._lead_top),
-                      ("Period", self._lead_range), ("", self._lead_beat)]),
+                card("Sector filter", "Each day, every sector sits in one Rotation Map box "
+                     "against RSP. A trade enters only if its sector's box is ticked for its "
+                     "side; each strategy's Direction sets long or short. Open trades are "
+                     "not affected.",
+                     [(None, self._lead), (None, self._lead_grid)]),
             ),
             "screener": _page(
                 card("Preset", "The screener that makes each day's stock list.",
@@ -474,9 +471,35 @@ class BacktestBuilder(QWidget):
         self._start.setDate(_qdate(first))
         self._end.setDate(_qdate(last))
 
+    def _build_lead_grid(self) -> QWidget:
+        """Longs / Shorts rows by Rotation Map box columns (SRD-GUI-031.098)."""
+        grid_w = QWidget()
+        grid = QGridLayout(grid_w)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(18)
+        default = SectorFilterSpec()
+        for col, box in enumerate(QUADRANTS, start=1):
+            head = QLabel(box.title())
+            head.setToolTip(_BOX_TIPS[box])
+            head.setStyleSheet(f"color: {_BOX_COLOURS[box]};")
+            grid.addWidget(head, 0, col, Qt.AlignmentFlag.AlignHCenter)
+        for row, (side, picked) in enumerate((("longs", default.longs),
+                                              ("shorts", default.shorts)), start=1):
+            grid.addWidget(QLabel(side.title()), row, 0)
+            for col, box in enumerate(QUADRANTS, start=1):
+                check = QCheckBox()
+                check.setChecked(box in picked)
+                check.setToolTip(f"{side.title()} may enter sectors in {box.title()}")
+                self._lead_boxes[(side, box)] = check
+                grid.addWidget(check, row, col, Qt.AlignmentFlag.AlignHCenter)
+        grid.setColumnStretch(len(QUADRANTS) + 1, 1)
+        return grid_w
+
+    def _picked(self, side: str) -> tuple[str, ...]:
+        return tuple(b for b in QUADRANTS if self._lead_boxes[(side, b)].isChecked())
+
     def _on_lead(self) -> None:
-        for field in (self._lead_top, self._lead_range, self._lead_beat):
-            field.setEnabled(self._lead.isChecked())
+        self._lead_grid.setEnabled(self._lead.isChecked())
         self.changed.emit()
 
     def summaries(self) -> dict[str, str]:
@@ -487,9 +510,7 @@ class BacktestBuilder(QWidget):
                   "names": ", ".join(uni.names[:4]) or "No names"}.get(uni.mode, "S&P 500")
         return {
             "run": f"{plan.name} · {show_date(plan.period.start)} → {show_date(plan.period.end)}",
-            "stocks": stocks + (f" · leading {plan.sector_filter.top_n} "
-                                f"({plan.sector_filter.range})" if plan.sector_filter.enabled
-                                else ""),
+            "stocks": stocks + (" · sector filter" if plan.sector_filter.enabled else ""),
             "screener": _NO_SCREENER_TEXT if scr.skip else (
                 f"{self._preset.currentText() or 'No preset'} · "
                 f"{'saved lists' if scr.recorded else 'replay'} · {scr.top_n or 'All'} a day"),
@@ -532,9 +553,8 @@ class BacktestBuilder(QWidget):
         self._slippage.setValue(int(plan.costs.slippage_bps))
         lead = plan.sector_filter
         self._lead.setChecked(lead.enabled)
-        self._lead_top.setValue(lead.top_n)
-        self._lead_range.setCurrentIndex(max(self._lead_range.findData(lead.range), 0))
-        self._lead_beat.setChecked(lead.beat_benchmark)
+        for (side, box), check in self._lead_boxes.items():
+            check.setChecked(box in (lead.longs if side == "longs" else lead.shorts))
         self.blockSignals(False)
         self._on_mode()
         self._on_lead()
@@ -567,8 +587,7 @@ class BacktestBuilder(QWidget):
             costs=CostSpec(per_order=self._commission.value(),
                            slippage_bps=float(self._slippage.value())),
             sector_filter=SectorFilterSpec(
-                enabled=self._lead.isChecked(), top_n=self._lead_top.value(),
-                range=str(self._lead_range.currentData()),
-                beat_benchmark=self._lead_beat.isChecked(),
+                enabled=self._lead.isChecked(),
+                longs=self._picked("longs"), shorts=self._picked("shorts"),
             ),
         )

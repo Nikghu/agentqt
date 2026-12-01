@@ -60,7 +60,8 @@ _NEUTRAL = frozenset({"Average MAE", "Average MFE", "Profit given back", "Win ra
 _DECISIONS = {"entered": "Entries", "no_margin": "No margin", "rex_limit": "Rex limit",
               "already_held": "Already held", "strategy_limit": "Strategy limit",
               "not_in_index_yet": "Not in index yet",
-              "sector_not_leading": "Sector not leading", "sector_not_weak": "Sector not weak"}
+              "sector_not_leading": "Sector box not picked (long)",
+              "sector_not_weak": "Sector box not picked (short)"}
 RISK_STATS = ("Average MAE", "Average MFE", "Profit given back", "Median hold",
               "Longest hold", "Monte Carlo drawdown, bad 5%", "Monte Carlo drawdown, median",
               "Monte Carlo drawdown, good 5%", "First half P&L", "Second half P&L",

@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
+> v1.16.0: UT-BKT-002.101.M16.T01–T03 and UT-BKT-002.102.M01.T01 added; .093.M16.T02 and .094.M01.T01 retired (Top N rule replaced).
 > v1.18.0: UT-BKT-001.021.M03.T01, .M04.T01 and UT-BKT-002.100.M07.T01–T02 added — no wrong floors; SPY start check (ISS-BKT-0006).
 > v1.17.0: UT-BKT-001.020.M04.T01–T02 and .M02.T01 added — IBKR first trade date (ISS-BKT-0005).
 > v1.16.0: UT-BKT-002.096–.097 added — fair benchmark and Edge.
@@ -224,12 +225,16 @@
 | UT-BKT-002.093.M12.T01 | MD-BKT-002.030.M12 | Negative | Longs only in leading sectors | Tech leading; AAPL (Tech), XOM (Energy), ZZZ (no sector) | AAPL and ZZZ traded; XOM sector_not_leading | Pass |
 | UT-BKT-002.093.M12.T02 | MD-BKT-002.030.M12 | Negative | Shorts only in weak sectors | Energy weak; short strategy | XOM and ZZZ traded; AAPL sector_not_weak | Pass |
 | UT-BKT-002.093.M12.T03 | MD-BKT-002.030.M12 | Edge | Open trade kept | no ranking on entry day; Energy not leading next day | trade entered and held to end of test | Pass |
-| UT-BKT-002.093.M16.T01 | MD-BKT-002.093.M16 | Positive | Ranks on previous closes | XLU doubles on the day itself | top 2 XLK, XLF; bottom 2 XLE, XLU | Pass |
-| UT-BKT-002.093.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | only XLK above, XLE below RSP | on: longs Tech, shorts Energy; off: top 3 | Pass |
-| UT-BKT-002.093.M16.T03 | MD-BKT-002.093.M16 | Edge | Too little history | day 4 with 1W range | no ranking | Pass |
-| UT-BKT-002.094.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | on plan, old plan, bad values | round trip equal; old plan off and no block; two errors | Pass |
+| UT-BKT-002.093.M16.T01 | MD-BKT-002.093.M16 | Positive | Box uses previous closes | XLK halves on the day itself | Tech still Leading | Pass |
+| UT-BKT-002.093.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | only XLK above, XLE below RSP | on: longs Tech, shorts Energy; off: top 3 | Retired (SRD-BKT-002.101) |
+| UT-BKT-002.093.M16.T03 | MD-BKT-002.093.M16 | Edge | Too little history | day 21 | no boxes | Pass |
+| UT-BKT-002.094.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | on plan, old plan, bad values | round trip equal; old plan off and no block; two errors | Retired (UT-BKT-002.102.M01.T01) |
 | UT-BKT-002.095.M16.T01 | MD-BKT-002.093.M16 | Negative | Missing ETFs named | RSP and XLC missing | [RSP, XLC] | Pass |
 | UT-BKT-002.095.M05.T01 | MD-BKT-002.008.M05 | Negative | Estimate refuses without ETF data | filter on, no ETF files | error names RSP, XLK…; none with filter off | Pass |
+| UT-BKT-002.101.M16.T01 | MD-BKT-002.093.M16 | Positive | Boxes open sectors | XLK, XLU, XLF, XLE in the 4 boxes; default ticks | longs Tech + Utilities, shorts Energy + Financials | Pass |
+| UT-BKT-002.101.M16.T02 | MD-BKT-002.093.M16 | Negative | Side with no boxes | shorts none | no short sectors | Pass |
+| UT-BKT-002.101.M16.T03 | MD-BKT-002.093.M16 | Positive | Same box as Dashboard map | same closes through `rotation_trails` | 4 boxes match; all ticked opens 11 | Pass |
+| UT-BKT-002.102.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | boxes round trip; old Top N plan; no box; unknown box | equal; defaults; 2 plain errors | Pass |
 | UT-BKT-002.039.M04.T01 | MD-BKT-002.007.M04 | Positive | Variant rows saved | one variant result | rows in variants, trades, day_log, money_daily | Pass |
 | UT-BKT-002.051.M07.T01 | MD-BKT-002.010.M07 | Positive | Sessions use the previous close | 5 sessions from Mon 2025-03-03 | each session maps to the trading day before; first maps to Fri 02-28; no list from the last close | Pass |
 | UT-BKT-002.051.M12.T01 | MD-BKT-002.030.M12 | Edge | First session trades its own list | list for session D1, days D1 and D2 | D1 has the stock; D2 has none | Pass |

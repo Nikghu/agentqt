@@ -1,10 +1,11 @@
 # Software Requirements Document — GUI Module (GUI)
 
 **Document ID:** SRD-GUI
-**Version:** 2.144.0
+**Version:** 2.150.0
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.150.0: SRD-GUI-031.098–.099 added and approved by user 2026-12-01 (chat) — sector filter card with Rotation Map boxes; replaces SRD-GUI-031.092 fields.
 > v2.155.0: SRD-GUI-048.008 added — Sector Rotation removed from the Trading right tile; it stays on the Market page (user asked 2026-11-30).
 > v2.154.0: SRD-GUI-048.007 added — calendar date under every column (user asked 2026-11-30).
 > v2.153.0: Section FO-GUI-048 added — SRD-GUI-048.001–.006 (Dashboard Market page), approved by user 2026-11-30 (chat).
@@ -827,6 +828,8 @@
 | SRD-GUI-031.095 | FO-GUI-031 | Should | The backtest Trade list has a Total P&L column after P&L % that shows, on each Exit row, the net P&L of all trades closed so far. | trades | column | Approved by user 2026-11-27 (chat); Entry rows empty; green above 0, red below; counts all trades, not only the filtered ones | Implemented |
 | SRD-GUI-031.096 | FO-GUI-031 | Should | The Trade list names the SRD-GUI-031.095 column Cumulative P&L, adds Cumulative P&L % (cumulative P&L as % of start capital) after it, and shows a Sector column after Symbol. | trades, start capital, stock sectors | columns | Approved by user 2026-11-28 (chat); % shows a dash when start capital is unknown; a stock with no sector shows Unknown | Implemented |
 | SRD-GUI-031.097 | FO-GUI-031 | Should | The backtest setup Money card has a Grow with P&L tick box, off by default, saved in the run plan and shown in Report details. | user tick | plan setting | Approved by user 2026-11-28 (chat) | Implemented |
+| SRD-GUI-031.098 | FO-GUI-031 | Should | The Stocks page Sector filter card has an on/off tick and a grid of Longs and Shorts rows by Leading, Improving, Weakening and Lagging columns. | user input | plan setting | Box names in the map's colours; grid greyed while off; replaces Top N, Period and Must beat RSP; Approved by user 2026-12-01 (chat) | Implemented |
+| SRD-GUI-031.099 | FO-GUI-031 | Should | Report details show "Sector filter: Longs: … · Shorts: …" or Off, and skip chips read "Sector box not picked (long)" and "(short)". | plan, skips | text | Approved by user 2026-12-01 (chat) | Implemented |
 
 ## FO-GUI-032 — Strategies Views
 

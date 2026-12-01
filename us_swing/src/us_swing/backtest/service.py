@@ -34,7 +34,7 @@ _log = logging.getLogger(__name__)
 
 _EDGE_DAYS = 5
 _BENCHMARK_LOOKBACK_DAYS = 10
-_SECTOR_LOOKBACK_DAYS = 120  # calendar days; covers the 3M (63 sessions) range
+_SECTOR_LOOKBACK_DAYS = 120  # calendar days; covers the Rotation Map's 29 sessions
 
 PresetLoader = Callable[[str, str], dict[str, Any]]
 StrategyLoader = Callable[[], Sequence[dict[str, Any]]]

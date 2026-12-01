@@ -1,13 +1,14 @@
 # Software Requirements Document — Backtest Module (BKT)
 
 **Document ID:** SRD-BKT
-**Version:** 1.13.0
+**Version:** 1.29.0
 **Traces To:** FO-BKT v1.1.0
 **Status:** Draft
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
 
+> v1.29.0: SRD-BKT-002.101–.102 added and approved by user 2026-12-01 (chat) — sector filter by Rotation Map box; replaces Top N, period and Must beat RSP of SRD-BKT-002.093–.094.
 > v1.28.0: SRD-BKT-001.021 and SRD-BKT-002.100 added and approved by user 2026-11-30 (chat) — no wrong SPY/ETF floors; RS rule checks SPY covers the start (ISS-BKT-0006).
 > v1.24.0: SRD-BKT-001.020 added and approved by user 2026-11-28 (chat) — IBKR first trade date stops pre-listing requests (ISS-BKT-0005).
 > v1.27.0: SRD-BKT-002.098–.099 added and approved by user 2026-11-28 (chat) — Grow with P&L (closed trades only) in the backtest.
@@ -184,3 +185,5 @@
 | SRD-BKT-002.098 | FO-BKT-002 | Must | With Grow with P&L on (the run's switch or the strategy's own tick), a strategy's limit is start capital × allocation % plus the net P&L of its own closed trades, never below 0. | start capital, closed trades | strategy limit | Per trade = limit × per-trade %; a loss shrinks the limit; replaces the Grow with P&L part of SRD-BKT-002.036; Approved by user 2026-11-28 (chat) | Implemented |
 | SRD-BKT-002.099 | FO-BKT-002 | Must | With Grow with P&L on for any strategy, free cash is start capital plus the net P&L of all closed trades minus the cost of open trades. | start capital, closed trades, open trades | free cash | Off keeps today's sizing exactly; Approved by user 2026-11-28 (chat) | Implemented |
 | SRD-BKT-002.100 | FO-BKT-002 | Must | A preset with an enabled RS rule stops Step 1 and the data check with one plain sentence naming SPY's first date when SPY starts on or after the start date. | preset, SPY coverage | message | Approved by user 2026-11-30 (chat, ISS-BKT-0006) | Implemented |
+| SRD-BKT-002.101 | FO-BKT-002 | Should | With the sector filter on, each session puts every sector in its Rotation Map box against RSP on the previous day's closes; a long or short enters only if its sector's box is ticked for that side. | sector ETF and RSP closes, boxes | open sectors per side | Same trend and momentum as the Dashboard map; replaces the Top N ranking of SRD-BKT-002.093; Approved by user 2026-12-01 (chat) | Implemented |
+| SRD-BKT-002.102 | FO-BKT-002 | Should | The run plan holds the sector filter as on or off plus the boxes ticked for longs and for shorts. | setup values | plan JSON | Default longs Leading + Improving, shorts Lagging + Weakening; old Top N plans load the defaults; at least one box needed; Approved by user 2026-12-01 (chat) | Implemented |

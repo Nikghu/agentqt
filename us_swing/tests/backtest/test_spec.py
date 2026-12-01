@@ -109,16 +109,20 @@ def test_no_screener_plan() -> None:
 
 
 def test_leading_sectors_in_plan() -> None:
-    """UT-BKT-002.094.M01.T01: The setting saves and loads; old plans load it off; bad values listed."""
+    """UT-BKT-002.102.M01.T01: Boxes save and load; old Top N plans get the default boxes."""
     from dataclasses import replace
 
     from us_swing.backtest.spec import SectorFilterSpec
 
     plain = RunPlan.from_dict(_EXAMPLE)
-    on = replace(plain, sector_filter=SectorFilterSpec(True, 2, "3M", False))
-    bad = replace(plain, sector_filter=SectorFilterSpec(True, 0, "2W"))
+    on = replace(plain, sector_filter=SectorFilterSpec(True, ("improving",), ()))
+    empty = replace(plain, sector_filter=SectorFilterSpec(True, (), ()))
+    odd = replace(plain, sector_filter=SectorFilterSpec(True, ("top",), ()))
+    old = RunPlan.from_dict({**_EXAMPLE, "sector_filter": {"enabled": True, "top_n": 3,
+                                                           "range": "1W"}})
 
     assert plain.sector_filter == SectorFilterSpec() and "sector_filter" not in plain.to_dict()
     assert RunPlan.from_json(on.to_json()) == on
-    assert {"Leading sectors: Top must be between 1 and 11",
-            "Leading sectors: unknown period 2W"} <= set(bad.validate())
+    assert old.sector_filter == SectorFilterSpec(True)
+    assert "Sector filter: tick at least one box for longs or shorts" in empty.validate()
+    assert "Sector filter: unknown box top" in odd.validate()

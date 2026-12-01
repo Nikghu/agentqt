@@ -9,48 +9,66 @@ from us_swing.backtest.spec import SectorFilterSpec
 from us_swing.backtest.steps import sectors
 from us_swing.core.stock_context import SECTOR_ETFS, SECTOR_SYMBOLS
 
-_DAYS = [date(2025, 1, 1) + timedelta(days=i) for i in range(10)]
+_DAYS = [date(2025, 1, 1) + timedelta(days=i) for i in range(60)]
 _ETFS = [sym for sym, _name in SECTOR_ETFS]
+_ALL = SectorFilterSpec(True, longs=("leading",), shorts=("lagging",))
 
 
-def _closes(moves: dict[str, float], jump_last: str = "") -> dict[str, pd.Series]:
-    """RSP flat; each ETF moves ``moves[sym]`` % a day; ``jump_last`` doubles on the last day."""
+def _closes(paths: dict[str, list[float]], jump_last: str = "") -> dict[str, pd.Series]:
+    """RSP flat at 100; each ETF follows ``paths[sym]`` (flat 100 if missing)."""
     out = {"RSP": pd.Series(100.0, index=_DAYS)}
     for sym in _ETFS:
-        values = [100 * (1 + moves.get(sym, 0.0) / 100) ** i for i in range(len(_DAYS))]
+        values = list(paths.get(sym, [100.0] * len(_DAYS)))
         if sym == jump_last:
-            values[-1] *= 2
+            values[-1] *= 0.5
         out[sym] = pd.Series(values, index=_DAYS)
     return out
 
 
-def test_ranks_on_previous_closes() -> None:
-    """UT-BKT-002.093.M16.T01: A day's ranking uses closes before it, not the day itself."""
-    closes = _closes({"XLK": 2, "XLF": 1, "XLE": -2, "XLU": -1}, jump_last="XLU")
-    spec = SectorFilterSpec(enabled=True, top_n=2, range="1W")
+_SPEEDING_UP = [100 * 1.0005 ** (i * i) for i in range(60)]       # leading
+_FALLING_FASTER = [100 * 0.9995 ** (i * i) for i in range(60)]   # lagging
+_TOPPING = [100 * 1.01 ** min(i, 50) for i in range(60)]         # weakening at the end
+_BASING = [100 * 0.99 ** min(i, 50) for i in range(60)]          # improving at the end
+
+
+def test_boxes_match_rotation_map() -> None:
+    """UT-BKT-002.101.M16.T01: Each sector lands in its Rotation Map box; ticked boxes open."""
+    closes = _closes({"XLK": _SPEEDING_UP, "XLE": _FALLING_FASTER,
+                      "XLF": _TOPPING, "XLU": _BASING})
+    spec = SectorFilterSpec(True, longs=("leading", "improving"),
+                            shorts=("lagging", "weakening"))
 
     gate = sectors.sector_gates(closes, [_DAYS[-1]], spec)[_DAYS[-1]]
 
-    assert gate.longs == {"Information Technology", "Financials"}
-    assert gate.shorts == {"Energy", "Utilities"}
+    assert {"Information Technology", "Utilities"} <= gate.longs
+    assert {"Energy", "Financials"} <= gate.shorts
+    assert not gate.longs & {"Energy", "Financials"}
 
 
-def test_must_beat_rsp() -> None:
-    """UT-BKT-002.093.M16.T02: Must beat RSP keeps longs above RSP and shorts below it."""
-    closes = _closes({"XLK": 2, "XLE": -2})
-    on = sectors.sector_gates(closes, [_DAYS[-1]], SectorFilterSpec(True, 3, "1W", True))
-    off = sectors.sector_gates(closes, [_DAYS[-1]], SectorFilterSpec(True, 3, "1W", False))
+def test_uses_previous_closes() -> None:
+    """UT-BKT-002.093.M16.T01: A day's box uses closes before it, not the day itself."""
+    closes = _closes({"XLK": _SPEEDING_UP}, jump_last="XLK")
 
-    assert on[_DAYS[-1]].longs == {"Information Technology"}
-    assert on[_DAYS[-1]].shorts == {"Energy"}
-    assert len(off[_DAYS[-1]].longs) == 3 and "Information Technology" in off[_DAYS[-1]].longs
+    gate = sectors.sector_gates(closes, [_DAYS[-1]], _ALL)[_DAYS[-1]]
+
+    assert "Information Technology" in gate.longs
+
+
+def test_unticked_box_stays_shut() -> None:
+    """UT-BKT-002.101.M16.T02: A side with no ticked boxes gets no sectors."""
+    closes = _closes({"XLK": _SPEEDING_UP, "XLE": _FALLING_FASTER})
+    spec = SectorFilterSpec(True, longs=("leading",), shorts=())
+
+    gate = sectors.sector_gates(closes, [_DAYS[-1]], spec)[_DAYS[-1]]
+
+    assert "Information Technology" in gate.longs and gate.shorts == frozenset()
 
 
 def test_too_little_history_gives_no_ranking() -> None:
-    """UT-BKT-002.093.M16.T03: A day with fewer closes than the range has no ranking."""
-    closes = _closes({"XLK": 1})
+    """UT-BKT-002.093.M16.T03: A day with too few closes for the map has no boxes."""
+    closes = _closes({"XLK": _SPEEDING_UP})
 
-    assert sectors.sector_gates(closes, [_DAYS[3]], SectorFilterSpec(True, 3, "1W")) == {}
+    assert sectors.sector_gates(closes, [_DAYS[20]], _ALL) == {}
 
 
 def test_missing_symbols() -> None:
@@ -59,3 +77,24 @@ def test_missing_symbols() -> None:
 
     assert sectors.missing_symbols(have) == []
     assert sectors.missing_symbols({**have, "RSP": False, "XLC": False}) == ["RSP", "XLC"]
+
+
+def test_same_box_as_dashboard_map() -> None:
+    """UT-BKT-002.101.M16.T03: The box matches the Dashboard map on the same closes."""
+    from us_swing.core.market_breadth import quadrant, rotation_trails
+
+    closes = _closes({"XLK": _SPEEDING_UP, "XLE": _FALLING_FASTER,
+                      "XLF": _TOPPING, "XLU": _BASING})
+    before = {sym: {d.isoformat(): float(v) for d, v in s.items() if d < _DAYS[-1]}
+              for sym, s in closes.items()}
+    _days, trails = rotation_trails(before)
+    every = SectorFilterSpec(True, longs=("leading", "improving", "weakening", "lagging"))
+    in_map = {t.symbol: quadrant(t.trend[-1], t.momentum[-1]) for t in trails}
+
+    assert len(sectors.sector_gates(closes, [_DAYS[-1]], every)[_DAYS[-1]].longs) == 11
+    assert [in_map[s] for s in ("XLK", "XLU", "XLF", "XLE")] == [
+        "leading", "improving", "weakening", "lagging"]
+    for sym in ("XLK", "XLU", "XLF", "XLE"):
+        only = SectorFilterSpec(True, longs=(in_map[sym],), shorts=())
+        gate = sectors.sector_gates(closes, [_DAYS[-1]], only)[_DAYS[-1]]
+        assert sectors.ETF_TO_GICS[sym] in gate.longs

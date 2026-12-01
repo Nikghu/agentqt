@@ -96,17 +96,19 @@ class CostSpec:
     slippage_bps: float = 5.0
 
 
-SECTOR_RANGES = ("1W", "1M", "3M")
+QUADRANTS = ("leading", "improving", "weakening", "lagging")
 
 
 @dataclass(frozen=True)
 class SectorFilterSpec:
-    """Leading sectors: longs in the top N sectors vs RSP, shorts in the bottom N (SRD-BKT-002.094)."""
+    """Sector filter: longs and shorts only in sectors whose Rotation Map box is picked.
+
+    SRD-BKT-002.102: replaces the old Top N / period / RSP rule.
+    """
 
     enabled: bool = False
-    top_n: int = 3
-    range: str = "1W"
-    beat_benchmark: bool = True
+    longs: tuple[str, ...] = ("leading", "improving")
+    shorts: tuple[str, ...] = ("lagging", "weakening")
 
 
 @dataclass(frozen=True)
@@ -151,8 +153,8 @@ class RunPlan:
             "account": {"capital": _one_or_list(a.capital), "grow_with_pnl": a.grow_with_pnl,
                         "max_daily_loss_pct": a.max_daily_loss_pct, "when_full": a.when_full},
             "costs": {"per_order": c.per_order, "slippage_bps": c.slippage_bps},
-            **({"sector_filter": {"enabled": True, "top_n": f.top_n, "range": f.range,
-                                  "beat_benchmark": f.beat_benchmark}} if f.enabled else {}),
+            **({"sector_filter": {"enabled": True, "longs": list(f.longs),
+                                  "shorts": list(f.shorts)}} if f.enabled else {}),
         }
 
     @classmethod
@@ -205,9 +207,8 @@ class RunPlan:
             ),
             sector_filter=SectorFilterSpec(
                 enabled=bool(f.get("enabled", sector.enabled)),
-                top_n=int(f.get("top_n", sector.top_n)),
-                range=str(f.get("range", sector.range)),
-                beat_benchmark=bool(f.get("beat_benchmark", sector.beat_benchmark)),
+                longs=_strs(f["longs"]) if "longs" in f else sector.longs,
+                shorts=_strs(f["shorts"]) if "shorts" in f else sector.shorts,
             ),
         )
 
@@ -269,10 +270,11 @@ class RunPlan:
         if self.costs.per_order < 0 or self.costs.slippage_bps < 0:
             errors.append("Costs cannot be negative")
         sector = self.sector_filter
-        if sector.enabled and not 1 <= sector.top_n <= 11:
-            errors.append("Leading sectors: Top must be between 1 and 11")
-        if sector.enabled and sector.range not in SECTOR_RANGES:
-            errors.append(f"Leading sectors: unknown period {sector.range}")
+        if sector.enabled and not (sector.longs or sector.shorts):
+            errors.append("Sector filter: tick at least one box for longs or shorts")
+        unknown = set(sector.longs + sector.shorts) - set(QUADRANTS)
+        if sector.enabled and unknown:
+            errors.append(f"Sector filter: unknown box {', '.join(sorted(unknown))}")
         if self.variant_count() > MAX_VARIANTS:
             errors.append(
                 f"{self.variant_count()} variants is more than the limit of {MAX_VARIANTS}"
