@@ -16,6 +16,7 @@ from us_swing.backtest.store import BacktestStore
 from us_swing.core.backtest_bridge import PresetInfo
 from us_swing.mcp.backtest_tools import TOOL_NAMES, BacktestTools, build_server
 from us_swing.mcp.jobs import JobManager
+from us_swing.mcp.preset_tools import TOOL_NAMES as PRESET_TOOL_NAMES
 from tests.backtest.conftest import Record
 from tests.backtest.test_saved_reports import _saved_run
 from tests.backtest.test_service import _service as _rsi_service
@@ -123,5 +124,5 @@ def test_stdio_session(tmp_path: Path) -> None:
 
     names, text = asyncio.run(asyncio.wait_for(session(), 60))
 
-    assert names == list(TOOL_NAMES)
+    assert names == list(TOOL_NAMES) + list(PRESET_TOOL_NAMES)
     assert "No backtest job nope" in text

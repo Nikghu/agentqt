@@ -2,6 +2,16 @@
 
 ---
 
+## [20261201] MCP — Screener preset tools (create, change after Yes)
+
+- Type: Feature
+- FO(s): FO-MCP-008
+- RN: RN-MCP-1.2.0-20261201
+- Artifacts updated: FO, SRD-MCP-008.001–.006, MD, UTCD, TRACE, Code (mcp/preset_tools.py, backtest_tools.py, __main__.py), Tests, RN, TODO T281
+- User: anyone with Claude Code can add a screener over MCP; edits ask Yes/No; no delete
+
+---
+
 ## [20261130] SCR — Breakdown (N-bar low) rule and RS Index "at most"
 
 - Type: Feature

@@ -1,10 +1,10 @@
 # Unit Test Case Document — MCP Server Module (MCP)
 
 **Document ID:** UTCD-MCP
-**Version:** 1.1.0
+**Version:** 1.2.0
 **Traces To:** MD-MCP v1.0.0
 **Status:** Draft
-**Last Updated:** 2026-10-30
+**Last Updated:** 2026-12-01
 **Project:** US Swing Trading System
 
 > Tests written BEFORE implementation per process.md §7.
@@ -85,3 +85,18 @@
 | UT-MCP-007.004.M02.T01 | MD-MCP-007.004.M02 | Positive | Job runs to done | fake service | state done, run id, Portfolio 4 of 4 | Pass |
 | UT-MCP-007.006.M02.T01 | MD-MCP-007.004.M02 | Negative | Cancel and failure | cancel; failing Step 2 | cancelled with message; failed with step message | Pass |
 | UT-MCP-007.005.M02.T01 | MD-MCP-007.004.M02 | Edge | Time and job limits | 2 jobs, third start, clock past limit | third refused; both stopped at the limit | Pass |
+
+## Module: `mcp/preset_tools.py` — Screener preset tools (FO-MCP-008)
+
+> v1.2.0: rows below added; UT-MCP-007.001.M01.T02 now expects the 8 backtest tools plus the 4 preset tools.
+
+| ID | Module | Type | Objective | Input | Expected Output | Status |
+|---|---|---|---|---|---|---|
+| UT-MCP-008.001.M01.T01 | MD-MCP-008.001.M01 | Positive | Tools listed | server with preset tools | 4 scr_ tools; no ctx field in the update schema | Pass |
+| UT-MCP-008.002.M01.T01 | MD-MCP-008.001.M01 | Positive | Rule list | scr_rules | breakdown lookback setting; RS at least / at most | Pass |
+| UT-MCP-008.004.M01.T01 | MD-MCP-008.001.M01 | Positive | Create and read | 2 rules | file saved; summary Breakdown 10, RS ≤ 75 sl63 | Pass |
+| UT-MCP-008.004.M01.T02 | MD-MCP-008.001.M01 | Negative | Create refusals | same name, unknown rule, missing value, no rules, missing id | plain error each; 1 file only | Pass |
+| UT-MCP-008.005.M01.T01 | MD-MCP-008.001.M01 | Positive | Change after Yes | new rules + 1w | saved; question lists old → new | Pass |
+| UT-MCP-008.005.M01.T02 | MD-MCP-008.001.M01 | Negative | No, decline, cancel | rename | not saved; name unchanged | Pass |
+| UT-MCP-008.005.M01.T03 | MD-MCP-008.001.M01 | Integration | Real stdio popup | client says Yes; client without popups | renamed; second refused | Pass |
+| UT-MCP-008.006.M01.T01 | MD-MCP-008.001.M01 | Negative | Change refusals | mixed preset, same rules, 4h, missing id | plain errors; no question asked | Pass |
