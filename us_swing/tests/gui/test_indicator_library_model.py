@@ -139,3 +139,35 @@ def test_params_dialog_reset_restores_defaults(qtbot: QtBot) -> None:
     dlg.findChild(QPushButton, "param_reset_btn").click()
     assert dlg.get_params()["fast"] == 12.0
 
+
+
+def test_in_use_name_does_not_run_under_tag(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """UT-GUI-015.003.M04.T04: An in-use name is drawn left of the "in use" tag, cut with "…"."""
+    from PyQt6.QtGui import QPainter, QPixmap
+    from PyQt6.QtWidgets import QStyledItemDelegate, QStyleOptionViewItem
+
+    model = LibraryTreeModel()
+    model.set_usage({"breakdown": 1})
+    view = LibraryTreeView()
+    qtbot.addWidget(view)
+    view.setModel(model)
+    view.expandAll()
+    view.resize(240, 400)
+    index = model.indexFromItem(model.find_item("breakdown"))
+    option = QStyleOptionViewItem()
+    option.initFrom(view)
+    option.rect = view.visualRect(index)
+    drawn: list[QStyleOptionViewItem] = []
+    monkeypatch.setattr(QStyledItemDelegate, "paint",
+                        lambda self, p, opt, idx: drawn.append(QStyleOptionViewItem(opt)))
+    delegate = view.itemDelegate()
+    pixmap = QPixmap(300, 40)
+    painter = QPainter(pixmap)
+    delegate.paint(painter, option, index)
+    painter.end()
+
+    tag = delegate.tag_width(option)
+    assert drawn[0].rect.right() == option.rect.right() - tag
+    assert drawn[0].textElideMode == Qt.TextElideMode.ElideRight

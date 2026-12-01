@@ -1,14 +1,15 @@
 # Unit Test Case Document â€” GUI Module (GUI)
 
 **Document ID:** UTCD-GUI
-**Version:** 1.58.9
+**Version:** 1.62.4
 **Traces To:** MD-GUI v1.7.0
 **Status:** Draft
-**Last Updated:** 2026-11-23
+**Last Updated:** 2026-12-01
 **Project:** US Swing Trading System
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.62.4: UT-GUI-015.003.M04.T04 added — an in-use indicator name stops before the "in use" tag (ISS-GUI-0026).
 > v1.62.3: UT-GUI-031.079.M04.T03 added — a 0-trade run no longer crashes the report (ISS-GUI-0025).
 > v1.62.2: UT-GUI-048.008.M01.T01 added and replaces UT-GUI-025.021.M02.T01 (Sector Rotation tab removed); UT-GUI-048.004.M03.T01 checks the Play icon's tip.
 > v1.62.1: UT-GUI-048.007.M03.T01 added — calendar axis dates.
@@ -555,6 +556,7 @@ Test files: `tests/gui/test_indicator_rule_model.py` (M02, M03), `tests/gui/test
 | UT-GUI-015.003.M04.T01 | MD-GUI-015.003.M04 | Positive | Categories follow enum order and empty ones are hidden | `LibraryTreeModel()` | no Dividends/Others row; Price first | Pass |
 | UT-GUI-015.003.M04.T02 | MD-GUI-015.003.M04 | Positive | Category shows used / total | `set_usage({"rsi": 1})` | Momentum text ends "1 / 7" | Pass |
 | UT-GUI-015.003.M04.T03 | MD-GUI-015.003.M04 | Negative | Category rows cannot be selected or dragged | Momentum category index | flags lack `ItemIsSelectable` and `ItemIsDragEnabled` | Pass |
+| UT-GUI-015.003.M04.T04 | MD-GUI-015.003.M04 | Edge | In-use name keeps clear of the tag | `breakdown` in use, 240 px tree | name drawn left of the tag, cut with … | Pass |
 | UT-GUI-015.004.M04.T01 | MD-GUI-015.003.M04 | Positive | Search keeps matches and parent | filter "macd" | 3 items under Momentum | Pass |
 | UT-GUI-015.004.M04.T02 | MD-GUI-015.003.M04 | Negative | Search with no match empties the tree | filter "zzz" | proxy `rowCount() == 0` | Pass |
 | UT-GUI-015.005.M04.T01 | MD-GUI-015.003.M04 | Positive | In-use tag follows usage | usage `{"ema_50": 1}` then `{}` | `InUseRole` True then False | Pass |

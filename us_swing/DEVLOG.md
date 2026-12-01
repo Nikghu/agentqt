@@ -2,6 +2,16 @@
 
 ---
 
+## [20261201] GUI — Indicator list name no longer overlaps "in use" (ISS-GUI-0026)
+
+- Type: Bug fix
+- FO(s): FO-GUI-015
+- RN: RN-GUI-2.14.3-20261201
+- Artifacts updated: ISS-GUI-0026, UTCD, Code (gui/indicator_library_model.py), Tests, RN
+- User: screenshot showed "Breakdown (N-bar low)" drawn over "in use"
+
+---
+
 ## [20261201] MCP — Screener preset tools (create, change after Yes)
 
 - Type: Feature
