@@ -10,6 +10,7 @@ from typing import Protocol
 from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QDoubleSpinBox,
     QFormLayout,
@@ -21,7 +22,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from us_swing.core.indicator_rules import ParamSpec
+from us_swing.core.indicator_rules import ParamSpec, format_param_values
 from us_swing.gui.theme import C
 
 
@@ -32,6 +33,8 @@ class ParamsOwner(Protocol):
     def name(self) -> str: ...
     @property
     def params(self) -> tuple[ParamSpec, ...]: ...
+
+_Field = QSpinBox | QDoubleSpinBox | QCheckBox
 
 _PANEL_QSS = f"""
     QDialog#indicator_params_dialog {{
@@ -84,7 +87,7 @@ class IndicatorParamsDialog(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(_PANEL_QSS)
         self._spec = spec
-        self._spins: dict[str, QSpinBox | QDoubleSpinBox] = {}
+        self._spins: dict[str, _Field] = {}
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 10, 12, 10)
@@ -104,7 +107,9 @@ class IndicatorParamsDialog(QDialog):
             form.addRow(param.label, spin)
         lay.addLayout(form)
 
-        defaults = " · ".join(f"{p.default:g}" for p in spec.params)
+        defaults = (format_param_values(spec.params, {})
+                    if all(p.kind == "bool" for p in spec.params)
+                    else " · ".join(f"{p.default:g}" for p in spec.params))
         reset_btn = QPushButton(f"Reset to {defaults}")
         reset_btn.setObjectName("param_reset_btn")
         reset_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -130,8 +135,12 @@ class IndicatorParamsDialog(QDialog):
             return
         super().keyPressEvent(event)
 
-    def _make_spin(self, param: ParamSpec) -> QSpinBox | QDoubleSpinBox:
-        spin: QSpinBox | QDoubleSpinBox
+    def _make_spin(self, param: ParamSpec) -> _Field:
+        spin: _Field
+        if param.kind == "bool":
+            spin = QCheckBox()
+            spin.setObjectName(f"param_{param.key}")
+            return spin
         if param.kind == "int":
             spin = QSpinBox()
             spin.setRange(int(param.min), int(param.max))
@@ -147,8 +156,10 @@ class IndicatorParamsDialog(QDialog):
         return spin
 
     @staticmethod
-    def _set_spin(spin: QSpinBox | QDoubleSpinBox, value: float) -> None:
-        if isinstance(spin, QSpinBox):
+    def _set_spin(spin: _Field, value: float) -> None:
+        if isinstance(spin, QCheckBox):
+            spin.setChecked(value >= 0.5)
+        elif isinstance(spin, QSpinBox):
             spin.setValue(int(value))
         else:
             spin.setValue(float(value))
@@ -159,4 +170,5 @@ class IndicatorParamsDialog(QDialog):
 
     def get_params(self) -> dict[str, float]:
         """Return the edited values keyed by parameter key."""
-        return {key: float(spin.value()) for key, spin in self._spins.items()}
+        return {key: float(spin.isChecked()) if isinstance(spin, QCheckBox)
+                else float(spin.value()) for key, spin in self._spins.items()}

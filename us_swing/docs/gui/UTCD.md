@@ -1,7 +1,7 @@
 # Unit Test Case Document â€” GUI Module (GUI)
 
 **Document ID:** UTCD-GUI
-**Version:** 1.64.0
+**Version:** 1.65.0
 **Traces To:** MD-GUI v1.7.0
 **Status:** Draft
 **Last Updated:** 2026-12-01
@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.65.0: UT-GUI-031.101.M02.T01 added; .098.M02.T01 and .100.M02.T01 retired (card removed).
 > v1.64.0: UT-GUI-031.100.M02.T01 and UT-GUI-031.100.M09.T01 added; .093.M04.T01 chip text "Sector not picked".
 > v1.63.1: UT-GUI-031.087.M02.T01 expects From = first saved day.
 > v1.63.0: UT-GUI-031.098.M02.T01 and UT-GUI-031.099.M09.T01 added; .092.M02.T01 and .093.M09.T01 retired; .093.M04.T01 chip names updated.
@@ -1168,10 +1169,11 @@ Test files:
 | UT-GUI-031.073.M02.T02 | MD-GUI-031.002.M02 | Positive | Direction column after Strategy | one SHORT, one with no direction | Short, Long; money columns move one place right | Pass |
 | UT-GUI-031.074.M02.T01 | MD-GUI-031.002.M02 | Positive | Plan round trip | plan with sector, saved lists, strategy, capital | same plan after load | Pass |
 | UT-GUI-031.092.M02.T01 | MD-GUI-031.002.M02 | Positive | Leading sectors card | tick, Top 2, 3 months | greyed while off; plan and load_plan keep it; header "· leading 2 (3M)" | Retired (UT-GUI-031.098.M02.T01) |
-| UT-GUI-031.098.M02.T01 | MD-GUI-031.002.M02 | Positive | Sector box grid | tick on; untick long Improving and short Weakening | greyed while off; plan longs Leading, shorts Lagging; round trip; "· sector filter" | Pass |
+| UT-GUI-031.098.M02.T01 | MD-GUI-031.002.M02 | Positive | Sector box grid | tick on; untick long Improving and short Weakening | greyed while off; plan longs Leading, shorts Lagging; round trip; "· sector filter" | Retired (UT-GUI-031.101.M02.T01) |
 | UT-GUI-031.099.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show boxes | plan off; longs Improving + Leading | "Off"; "Longs: Leading, Improving · Shorts: none" | Pass |
-| UT-GUI-031.100.M02.T01 | MD-GUI-031.002.M02 | Positive | Top sectors tab | tick on; click Top sectors; Top 3, 3 months | page switches; plan top 3 3M; round trip opens Top sectors; "· top 3 sectors" | Pass |
+| UT-GUI-031.100.M02.T01 | MD-GUI-031.002.M02 | Positive | Top sectors tab | tick on; click Top sectors; Top 3, 3 months | page switches; plan top 3 3M; round trip opens Top sectors; "· top 3 sectors" | Retired (UT-GUI-031.101.M02.T01) |
 | UT-GUI-031.100.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show Top sectors | Top sectors 3M | "Top 3 · 3M · beats RSP" | Pass |
+| UT-GUI-031.101.M02.T01 | MD-GUI-031.002.M02 | Positive | No Sector filter card | Stocks page | no "Sector filter" title; Stocks line "S&P 500" | Pass |
 | UT-GUI-031.097.M02.T01 | MD-GUI-031.002.M02 | Positive | Grow with P&L tick | default; tick; load_plan | off; plan on, kept, summary says growing | Pass |
 | UT-GUI-031.097.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show Grow with P&L | plan off; plan on | Each strategy's own setting; All strategies | Pass |
 | UT-GUI-013.025.M01.T01 | MD-GUI-013.001.M01 | Positive | Strategy Grow with P&L tick | new; edit ticked; save | off; on; saved on | Pass |

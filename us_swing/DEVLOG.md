@@ -2,6 +2,16 @@
 
 ---
 
+## [20261202] SCR + BKT + GUI — Sector rules move to the screener
+
+- Type: Feature
+- FO(s): FO-SCR-013, FO-BKT-002, FO-GUI-031
+- RN: RN-SCR-2.15.0-20261202, RN-BKT-1.24.0-20261202, RN-GUI-2.17.0-20261202
+- Artifacts updated: SRD-SCR-015.020–.022, SRD-BKT-002.104, SRD-GUI-031.101, MD (M43 new), UTCD, TRACE, Code (core/indicator_rules/_sector.py new, _catalogue/_evaluate/_rules, screeners/indicator.py, executor.py, backtest steps/stocks.py, service.py, portfolio.py, spec.py, steps/sectors.py deleted, gui/backtest_builder.py, indicator_params_dialog.py, screener_panel.py), Tests, RN, TODO T285–T287
+- User: sector filter belongs at screener level (more flexible; long / short set per preset); keep backtest setup simple
+
+---
+
 ## [20261202] BKT + GUI — Sector filter tabs: Map boxes / Top sectors
 
 - Type: Feature

@@ -139,25 +139,6 @@ def test_run_from_window(workspace: BacktestWorkspace, qtbot: Any) -> None:  # n
     assert date(2026, 3, 3) in workspace._daily.days  # type: ignore[union-attr]
 
 
-def test_leading_sectors_card(qtbot: Any) -> None:
-    """UT-GUI-031.098.M02.T01: Boxes are greyed while off; ticked boxes go into the plan."""
-    builder = _builder(qtbot)
-    assert not builder._lead.isChecked() and not builder._lead_grid.isEnabled()
-    assert builder.plan().sector_filter.longs == ("leading", "improving")
-
-    builder._lead.setChecked(True)
-    builder._lead_boxes[("longs", "improving")].setChecked(False)
-    builder._lead_boxes[("shorts", "weakening")].setChecked(False)
-    plan = builder.plan()
-    other = _builder(qtbot)
-    other.load_plan(plan)
-
-    assert builder._lead_grid.isEnabled()
-    assert (plan.sector_filter.longs, plan.sector_filter.shorts) == (("leading",), ("lagging",))
-    assert other.plan().sector_filter == plan.sector_filter
-    assert builder.summaries()["stocks"].endswith(" · sector filter")
-
-
 def test_grow_with_pnl_tick(qtbot: Any) -> None:
     """UT-GUI-031.097.M02.T01: Grow with P&L is off by default; ticked it goes into the plan."""
     builder = _builder(qtbot)
@@ -172,22 +153,12 @@ def test_grow_with_pnl_tick(qtbot: Any) -> None:
     assert " growing · " in builder.summaries()["account"]
 
 
-def test_top_sectors_tab(qtbot: Any) -> None:
-    """UT-GUI-031.100.M02.T01: The Top sectors tab shows its fields and puts them in the plan."""
+def test_no_sector_filter_card(qtbot: Any) -> None:
+    """UT-GUI-031.101.M02.T01: The Stocks page has no Sector filter card; it moved to the screener."""
+    from PyQt6.QtWidgets import QLabel
+
     builder = _builder(qtbot)
-    builder._lead.setChecked(True)
-    assert builder._lead_stack.currentIndex() == 0
+    titles = [w.text() for w in builder.pages["stocks"].findChildren(QLabel)]
 
-    builder._lead_how.buttons[1].click()
-    builder._lead_top.setValue(3)
-    builder._lead_range.setCurrentIndex(builder._lead_range.findData("3M"))
-    plan = builder.plan()
-    other = _builder(qtbot)
-    other.load_plan(plan)
-
-    assert builder._lead_stack.currentIndex() == 1
-    assert (plan.sector_filter.method, plan.sector_filter.top_n,
-            plan.sector_filter.range) == ("top", 3, "3M")
-    assert other.plan().sector_filter == plan.sector_filter
-    assert other._lead_stack.currentIndex() == 1
-    assert builder.summaries()["stocks"].endswith(" · top 3 sectors")
+    assert "Sector filter" not in titles and "Which stocks" in titles
+    assert builder.summaries()["stocks"] == "S&P 500"

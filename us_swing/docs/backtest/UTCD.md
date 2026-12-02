@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
+> v1.20.0: UT-BKT-002.104.M07.T01–T02, .104.M05.T01, .104.M01.T01 added; sector filter rows retired (moved to the screener).
 > v1.19.0: UT-BKT-002.103.M16.T01–T02 and UT-BKT-002.103.M01.T01 added; .102.M01.T01 no longer checks old plans.
 > v1.16.0: UT-BKT-002.101.M16.T01–T03 and UT-BKT-002.102.M01.T01 added; .093.M16.T02 and .094.M01.T01 retired (Top N rule replaced).
 > v1.18.0: UT-BKT-001.021.M03.T01, .M04.T01 and UT-BKT-002.100.M07.T01–T02 added — no wrong floors; SPY start check (ISS-BKT-0006).
@@ -223,22 +224,26 @@
 | UT-BKT-002.092.M12.T01 | MD-BKT-002.030.M12 | Negative | No entry before Added date | AAPL added the next day, MSFT earlier | only MSFT traded; AAPL not_in_index_yet logged | Pass |
 | UT-BKT-002.092.M12.T02 | MD-BKT-002.030.M12 | Edge | Added today or unknown | AAPL added that day, MSFT no date | both traded; no skip logged | Pass |
 | UT-BKT-002.092.M05.T01 | MD-BKT-002.008.M05 | Positive | Added dates by universe mode | S&P 500, sector, names runs | dates for S&P 500 and sector; none for names; empty or bad dates left out | Pass |
-| UT-BKT-002.093.M12.T01 | MD-BKT-002.030.M12 | Negative | Longs only in leading sectors | Tech leading; AAPL (Tech), XOM (Energy), ZZZ (no sector) | AAPL and ZZZ traded; XOM sector_not_leading | Pass |
-| UT-BKT-002.093.M12.T02 | MD-BKT-002.030.M12 | Negative | Shorts only in weak sectors | Energy weak; short strategy | XOM and ZZZ traded; AAPL sector_not_weak | Pass |
-| UT-BKT-002.093.M12.T03 | MD-BKT-002.030.M12 | Edge | Open trade kept | no ranking on entry day; Energy not leading next day | trade entered and held to end of test | Pass |
-| UT-BKT-002.093.M16.T01 | MD-BKT-002.093.M16 | Positive | Box uses previous closes | XLK halves on the day itself | Tech still Leading | Pass |
-| UT-BKT-002.093.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | only XLK above, XLE below RSP | on: longs Tech, shorts Energy; off: top 3 | Retired (SRD-BKT-002.101) |
-| UT-BKT-002.093.M16.T03 | MD-BKT-002.093.M16 | Edge | Too little history | day 21 | no boxes | Pass |
+| UT-BKT-002.093.M12.T01 | MD-BKT-002.030.M12 | Negative | Longs only in leading sectors | Tech leading; AAPL (Tech), XOM (Energy), ZZZ (no sector) | AAPL and ZZZ traded; XOM sector_not_leading | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.093.M12.T02 | MD-BKT-002.030.M12 | Negative | Shorts only in weak sectors | Energy weak; short strategy | XOM and ZZZ traded; AAPL sector_not_weak | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.093.M12.T03 | MD-BKT-002.030.M12 | Edge | Open trade kept | no ranking on entry day; Energy not leading next day | trade entered and held to end of test | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.093.M16.T01 | MD-BKT-002.093.M16 | Positive | Box uses previous closes | XLK halves on the day itself | Tech still Leading | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.093.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | only XLK above, XLE below RSP | on: longs Tech, shorts Energy; off: top 3 | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.093.M16.T03 | MD-BKT-002.093.M16 | Edge | Too little history | day 21 | no boxes | Retired (SRD-BKT-002.104, sector rules in the screener) |
 | UT-BKT-002.094.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | on plan, old plan, bad values | round trip equal; old plan off and no block; two errors | Retired (UT-BKT-002.102.M01.T01) |
-| UT-BKT-002.095.M16.T01 | MD-BKT-002.093.M16 | Negative | Missing ETFs named | RSP and XLC missing | [RSP, XLC] | Pass |
-| UT-BKT-002.095.M05.T01 | MD-BKT-002.008.M05 | Negative | Estimate refuses without ETF data | filter on, no ETF files | error names RSP, XLK…; none with filter off | Pass |
-| UT-BKT-002.101.M16.T01 | MD-BKT-002.093.M16 | Positive | Boxes open sectors | XLK, XLU, XLF, XLE in the 4 boxes; default ticks | longs Tech + Utilities, shorts Energy + Financials | Pass |
-| UT-BKT-002.101.M16.T02 | MD-BKT-002.093.M16 | Negative | Side with no boxes | shorts none | no short sectors | Pass |
-| UT-BKT-002.101.M16.T03 | MD-BKT-002.093.M16 | Positive | Same box as Dashboard map | same closes through `rotation_trails` | 4 boxes match; all ticked opens 11 | Pass |
-| UT-BKT-002.102.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | boxes round trip; no box; unknown box | equal; 2 plain errors | Pass |
-| UT-BKT-002.103.M16.T01 | MD-BKT-002.093.M16 | Positive | Top sectors ranking | XLK +2, XLF +1, XLE −2, XLU −1 a day; Top 2, 1W | longs Tech + Financials; shorts Energy + Utilities | Pass |
-| UT-BKT-002.103.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | XLK +2, XLE −2; on and off; day 4 | on: Tech / Energy only; off: 3 longs; too little history: no gate | Pass |
-| UT-BKT-002.103.M01.T01 | MD-BKT-002.001.M01 | Positive | Top sectors in plan | round trip; old Top 3 3M plan; Top 0, 2Y | equal; loads as Top sectors 3, 3M; 2 plain errors | Pass |
+| UT-BKT-002.095.M16.T01 | MD-BKT-002.093.M16 | Negative | Missing ETFs named | RSP and XLC missing | [RSP, XLC] | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.095.M05.T01 | MD-BKT-002.008.M05 | Negative | Estimate refuses without ETF data | filter on, no ETF files | error names RSP, XLK…; none with filter off | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.101.M16.T01 | MD-BKT-002.093.M16 | Positive | Boxes open sectors | XLK, XLU, XLF, XLE in the 4 boxes; default ticks | longs Tech + Utilities, shorts Energy + Financials | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.101.M16.T02 | MD-BKT-002.093.M16 | Negative | Side with no boxes | shorts none | no short sectors | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.101.M16.T03 | MD-BKT-002.093.M16 | Positive | Same box as Dashboard map | same closes through `rotation_trails` | 4 boxes match; all ticked opens 11 | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.102.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | boxes round trip; no box; unknown box | equal; 2 plain errors | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.103.M16.T01 | MD-BKT-002.093.M16 | Positive | Top sectors ranking | XLK +2, XLF +1, XLE −2, XLU −1 a day; Top 2, 1W | longs Tech + Financials; shorts Energy + Utilities | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.103.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | XLK +2, XLE −2; on and off; day 4 | on: Tech / Energy only; off: 3 longs; too little history: no gate | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.103.M01.T01 | MD-BKT-002.001.M01 | Positive | Top sectors in plan | round trip; old Top 3 3M plan; Top 0, 2Y | equal; loads as Top sectors 3, 3M; 2 plain errors | Retired (SRD-BKT-002.104, sector rules in the screener) |
+| UT-BKT-002.104.M07.T01 | MD-BKT-002.010.M07 | Positive | Sector rule replay | XLK rising, XLF falling; rank ≤ 1 | only AAPL passes; needs_sectors true | Pass |
+| UT-BKT-002.104.M07.T02 | MD-BKT-002.010.M07 | Negative | ETF data missing | empty store; sector preset; RSI preset | message names RSP, XLK…; none for RSI | Pass |
+| UT-BKT-002.104.M05.T01 | MD-BKT-002.008.M05 | Negative | Estimate refuses | sector preset, no ETF data | "This screener uses sector rules…" error; plain preset none | Pass |
+| UT-BKT-002.104.M01.T01 | MD-BKT-002.001.M01 | Positive | Old setting read only | old Top N and box plans | load and round trip; no validation errors | Pass |
 | UT-BKT-002.039.M04.T01 | MD-BKT-002.007.M04 | Positive | Variant rows saved | one variant result | rows in variants, trades, day_log, money_daily | Pass |
 | UT-BKT-002.051.M07.T01 | MD-BKT-002.010.M07 | Positive | Sessions use the previous close | 5 sessions from Mon 2025-03-03 | each session maps to the trading day before; first maps to Fri 02-28; no list from the last close | Pass |
 | UT-BKT-002.051.M12.T01 | MD-BKT-002.030.M12 | Edge | First session trades its own list | list for session D1, days D1 and D2 | D1 has the stock; D2 has none | Pass |

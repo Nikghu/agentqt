@@ -108,38 +108,15 @@ def test_no_screener_plan() -> None:
     assert "Pick a screener preset" in RunPlan.from_dict({**data, "screener": {}}).validate()
 
 
-def test_leading_sectors_in_plan() -> None:
-    """UT-BKT-002.102.M01.T01: Boxes save and load; empty or unknown boxes are errors."""
-    from dataclasses import replace
-
+def test_old_sector_filter_is_read_only() -> None:
+    """UT-BKT-002.104.M01.T01: Old sector filter settings load for the report; validate ignores them."""
     from us_swing.backtest.spec import SectorFilterSpec
 
-    plain = RunPlan.from_dict(_EXAMPLE)
-    on = replace(plain, sector_filter=SectorFilterSpec(True, ("improving",), ()))
-    empty = replace(plain, sector_filter=SectorFilterSpec(True, (), ()))
-    odd = replace(plain, sector_filter=SectorFilterSpec(True, ("top",), ()))
+    top = RunPlan.from_dict({**_EXAMPLE, "sector_filter": {"enabled": True, "top_n": 3,
+                                                           "range": "3M"}})
+    boxes = RunPlan.from_dict({**_EXAMPLE, "sector_filter": {"enabled": True, "longs": [],
+                                                             "shorts": []}})
 
-    assert plain.sector_filter == SectorFilterSpec() and "sector_filter" not in plain.to_dict()
-    assert RunPlan.from_json(on.to_json()) == on
-    assert "Sector filter: tick at least one box for longs or shorts" in empty.validate()
-    assert "Sector filter: unknown box top" in odd.validate()
-
-
-def test_top_sectors_in_plan() -> None:
-    """UT-BKT-002.103.M01.T01: Top sectors saves and loads; old Top N plans keep their values."""
-    from dataclasses import replace
-
-    from us_swing.backtest.spec import SectorFilterSpec
-
-    plain = RunPlan.from_dict(_EXAMPLE)
-    top = replace(plain, sector_filter=SectorFilterSpec(True, method="top", top_n=4, range="3M",
-                                                        beat_benchmark=False))
-    old = RunPlan.from_dict({**_EXAMPLE, "sector_filter": {"enabled": True, "top_n": 3,
-                                                           "range": "3M",
-                                                           "beat_benchmark": True}})
-    bad = replace(plain, sector_filter=SectorFilterSpec(True, method="top", top_n=0, range="2Y"))
-
+    assert top.sector_filter == SectorFilterSpec(True, method="top", top_n=3, range="3M")
     assert RunPlan.from_json(top.to_json()) == top
-    assert old.sector_filter == SectorFilterSpec(True, method="top", top_n=3, range="3M")
-    assert bad.validate() == ["Top sectors: Top must be between 1 and 11",
-                              "Top sectors: unknown period 2Y"]
+    assert boxes.validate() == [] and "sector_filter" not in RunPlan.from_dict(_EXAMPLE).to_dict()

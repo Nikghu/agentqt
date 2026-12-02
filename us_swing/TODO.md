@@ -293,4 +293,7 @@ Short, living task list. Keep each description ≤ 50 words; cite module + prior
 | T282 | BKT/GUI — User check: backtest setup → Stocks → Sector filter shows the box grid; run WTrend_DTrigger Short with shorts in Lagging + Weakening and compare with filter off. | `backtest/steps/sectors.py` | Medium | Open |
 | T283 | GUI — User check: new backtest setup → Period → From shows the first saved Backtest Data day (e.g. 01-01-2019). | `gui/backtest_builder.py` | Low | Open |
 | T284 | BKT/GUI — User check: Sector filter → Top sectors tab; open Bast (shows Top 3 · 3M · beats RSP) and re-run it; result should match the old +93.4% for the same dates. | `backtest/steps/sectors.py` | Medium | Open |
+| T285 | SCR/BKT — User check: copy Momentun_Price, add Sector rank ≤ 3 and Sector vs RSP ≥ 0 (63 bars), run it in Screener, then backtest Bast's dates (01-11-2019 → 27-11-2026); expect near +93.4%. Try Sector map box ticks too. | `core/indicator_rules/_sector.py` | Medium | Open |
+| T286 | SCR — Scheduled screener runs load bars without SPY / RSP / sector ETFs, so RS and sector rules fail there; load them like the manual run. | `screener/executor.py` | Low | Open |
+| T287 | Tests — Running tests/screener before tests/backtest leaves the screener registry empty (9 Step 1 failures); isolate the registry. | `tests/screener/` | Low | Open |
 | T267 | Tests — Fix 6 old failing tests: `test_manual_picks.py` (4) and `test_preset.py` T17/T18 (2); they fail on main too. | `tests/gui/`, `tests/screener/` | Low | Open |

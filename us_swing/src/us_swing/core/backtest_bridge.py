@@ -7,6 +7,7 @@ the S&P 500 universe, so ``backtest`` never imports another tool directly.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -73,10 +74,11 @@ def screen_day(
     symbols: list[str],
     bars: dict[str, list[Any]],
     market_caps: dict[str, float],
+    sectors: Mapping[str, str] | None = None,
 ) -> dict[str, tuple[bool, float]]:
     """Run the preset's rule stages (no AI, nothing saved) on one day's bars."""
     preset = Preset.from_dict(preset_dict)
-    combined = PresetExecutor(max_workers=1).screen(preset, symbols, bars, market_caps)
+    combined = PresetExecutor(max_workers=1).screen(preset, symbols, bars, market_caps, sectors)
     return {
         sym: (bool(d.get("passed", False)), float(d.get("score", 0.0)))
         for sym, d in combined.items()

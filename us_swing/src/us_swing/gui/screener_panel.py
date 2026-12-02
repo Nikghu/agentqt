@@ -243,7 +243,7 @@ class _PresetRunWorker(QThread):
                 benchmark_sym: str = self._svc.get_system_config().benchmark_symbol
             except Exception:
                 benchmark_sym = "SPY"
-            fetch_syms = symbols if benchmark_sym in symbols else symbols + [benchmark_sym]
+            fetch_syms = list(dict.fromkeys([*symbols, benchmark_sym, *SECTOR_SYMBOLS]))
             raw = self._svc.get_candles_bulk(fetch_syms, timeframe=self._timeframe, limit=600)
 
             def _parse_dt(s: str) -> _dt:

@@ -1,10 +1,11 @@
 # Software Requirements Document — GUI Module (GUI)
 
 **Document ID:** SRD-GUI
-**Version:** 2.151.0
+**Version:** 2.152.0
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.152.0: SRD-GUI-031.101 added (Approved by user 2026-12-02 (chat)) — Sector filter card removed from the backtest setup (SRD-GUI-031.092, .098, .100 retired); sector rules are in the screener.
 > v2.151.0: SRD-GUI-031.100 added (Approved by user 2026-12-02 (chat)) — Sector filter card tabs Map boxes / Top sectors; SRD-GUI-031.099 chip text now "Sector not picked".
 > v2.150.1: SRD-GUI-031.087 changed by user 2026-12-02 (chat) — untouched From is the first saved day.
 > v2.150.0: SRD-GUI-031.098–.099 added and approved by user 2026-12-01 (chat) — sector filter card with Rotation Map boxes; replaces SRD-GUI-031.092 fields.
@@ -833,6 +834,7 @@
 | SRD-GUI-031.098 | FO-GUI-031 | Should | The Stocks page Sector filter card has an on/off tick and a grid of Longs and Shorts rows by Leading, Improving, Weakening and Lagging columns. | user input | plan setting | Box names in the map's colours; grid greyed while off; replaces Top N, Period and Must beat RSP; Approved by user 2026-12-01 (chat) | Implemented |
 | SRD-GUI-031.099 | FO-GUI-031 | Should | Report details show "Sector filter: Longs: … · Shorts: …" or Off, and skip chips read "Sector not picked (long)" and "(short)". | plan, skips | text | Approved by user 2026-12-01 (chat) | Implemented |
 | SRD-GUI-031.100 | FO-GUI-031 | Should | The Sector filter card has two tabs, Map boxes (the box grid) and Top sectors (Top N, Period, Must beat RSP); report details show "Top 3 · 1W · beats RSP" for Top sectors. | user input | plan setting, text | Old Top N runs open on Top sectors; the Stocks line shows "· top N sectors"; Approved by user 2026-12-02 (chat) | Implemented |
+| SRD-GUI-031.101 | FO-GUI-031 | Should | The backtest setup Stocks page has no Sector filter card; sector choices are screener rules. | none | page layout | Report details still show an old run's setting (SRD-GUI-031.093, .099); Approved by user 2026-12-02 (chat) | Implemented |
 
 ## FO-GUI-032 — Strategies Views
 

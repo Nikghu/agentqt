@@ -97,15 +97,13 @@ class CostSpec:
 
 
 QUADRANTS = ("leading", "improving", "weakening", "lagging")
-SECTOR_METHODS = ("boxes", "top")
-SECTOR_RANGES = ("1W", "1M", "3M")
 
 
 @dataclass(frozen=True)
 class SectorFilterSpec:
-    """Sector filter by Rotation Map box or by Top N against RSP.
+    """Sector filter of older runs, kept only so their Report details still show it.
 
-    SRD-BKT-002.102 (boxes) and SRD-BKT-002.103 (Top N, period, must beat RSP).
+    SRD-BKT-002.104: sector rules now live in the screener; runs ignore this setting.
     """
 
     enabled: bool = False
@@ -115,25 +113,6 @@ class SectorFilterSpec:
     top_n: int = 3
     range: str = "1W"
     beat_benchmark: bool = True
-
-
-def _sector_errors(sector: SectorFilterSpec) -> list[str]:
-    """Plain messages for a bad sector filter; none while it is off."""
-    if not sector.enabled:
-        return []
-    if sector.method == "top":
-        errors = [] if 1 <= sector.top_n <= 11 else ["Top sectors: Top must be between 1 and 11"]
-        if sector.range not in SECTOR_RANGES:
-            errors.append(f"Top sectors: unknown period {sector.range}")
-        return errors
-    if sector.method != "boxes":
-        return [f"Sector filter: unknown method {sector.method}"]
-    errors = [] if sector.longs or sector.shorts else [
-        "Sector filter: tick at least one box for longs or shorts"]
-    unknown = set(sector.longs + sector.shorts) - set(QUADRANTS)
-    if unknown:
-        errors.append(f"Sector filter: unknown box {', '.join(sorted(unknown))}")
-    return errors
 
 
 @dataclass(frozen=True)
@@ -300,7 +279,6 @@ class RunPlan:
             errors.append(f"Unknown rule when money is short: {a.when_full}")
         if self.costs.per_order < 0 or self.costs.slippage_bps < 0:
             errors.append("Costs cannot be negative")
-        errors.extend(_sector_errors(self.sector_filter))
         if self.variant_count() > MAX_VARIANTS:
             errors.append(
                 f"{self.variant_count()} variants is more than the limit of {MAX_VARIANTS}"

@@ -15,7 +15,7 @@ from us_swing.core.indicator_rules import _ta
 from us_swing.core.indicator_rules._ta import BarArrays, Series
 
 ComputeFn = Callable[[BarArrays, Mapping[str, float]], Series]
-ContextKind = Literal["none", "rs", "market_cap"]
+ContextKind = Literal["none", "rs", "market_cap", "sector"]
 
 
 class IndicatorRuleError(ValueError):
@@ -82,7 +82,7 @@ class ParamSpec:
 
     key: str
     label: str
-    kind: Literal["int", "float"]
+    kind: Literal["int", "float", "bool"]
     default: float
     min: float
     max: float
@@ -210,6 +210,7 @@ _MACD_PARAMS = (
 _RANGE = (Condition.AT_LEAST, Condition.AT_MOST, Condition.BETWEEN)
 _CROSS = (Condition.CROSSES_ABOVE, Condition.CROSSES_BELOW, Condition.AT_LEAST, Condition.AT_MOST)
 _INTRADAY_REASON = "needs intraday data"
+_SECTOR_LOOKBACK = ParamSpec("lookback", "Lookback bars", "int", 63, 5, 252, display="{} bars")
 
 
 def _ema_spec(period: int) -> IndicatorSpec:
@@ -367,6 +368,37 @@ CATALOGUE: tuple[IndicatorSpec, ...] = (
         params=(), conditions=_RANGE,
         default_value=10.0, default_to=None, value_min=0.0, value_max=10_000.0,
         unit="$B", compute=None, context="market_cap",
+    ),
+    IndicatorSpec(
+        id="sector_rank", name="Sector rank", short="Sector rank",
+        category=Category.RELATIVE_STRENGTH,
+        description="Rank of the stock's sector among the 11 sectors by gain vs RSP over N "
+                    "bars; 1 is the strongest.",
+        params=(_SECTOR_LOOKBACK,), conditions=_RANGE,
+        default_value=3.0, default_to=None, value_min=1.0, value_max=11.0,
+        unit="", compute=None, context="sector",
+    ),
+    IndicatorSpec(
+        id="sector_vs_rsp", name="Sector vs RSP %", short="Sector vs RSP",
+        category=Category.RELATIVE_STRENGTH,
+        description="The stock's sector ETF gain minus RSP's gain over N bars, in %.",
+        params=(_SECTOR_LOOKBACK,), conditions=(Condition.AT_LEAST, Condition.AT_MOST),
+        default_value=0.0, default_to=None, value_min=-100.0, value_max=100.0,
+        unit="%", compute=None, context="sector",
+    ),
+    IndicatorSpec(
+        id="sector_box", name="Sector map box", short="Sector box",
+        category=Category.RELATIVE_STRENGTH,
+        description="The stock's sector is in one of the ticked Rotation Map boxes against RSP.",
+        params=(
+            ParamSpec("leading", "Leading", "bool", 1, 0, 1),
+            ParamSpec("improving", "Improving", "bool", 1, 0, 1),
+            ParamSpec("weakening", "Weakening", "bool", 0, 0, 1),
+            ParamSpec("lagging", "Lagging", "bool", 0, 0, 1),
+        ),
+        conditions=(Condition.IS_TRUE,),
+        default_value=None, default_to=None, value_min=0.0, value_max=1.0,
+        unit="", compute=None, context="sector",
     ),
 )
 

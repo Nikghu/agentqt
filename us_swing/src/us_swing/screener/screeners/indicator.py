@@ -1,5 +1,5 @@
 """Module: MD-SCR-002.001.M04 — screeners/indicator.py
-Parent SRD: SRD-SCR-002.003, SRD-SCR-015.010
+Parent SRD: SRD-SCR-002.003, SRD-SCR-015.010, SRD-SCR-015.021
 """
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ from us_swing.core.indicator_rules import (
     rule_label,
     rules_from_config,
 )
+from us_swing.core.indicator_rules._sector import SECTOR_RULES
+from us_swing.core.stock_context import SECTOR_SYMBOLS
 
 _log = logging.getLogger(__name__)
 
@@ -31,8 +33,35 @@ class BenchmarkDataUnavailableError(Exception):
         self.symbol = symbol
 
 
+class SectorDataUnavailableError(Exception):
+    def __init__(self, symbols: list[str]) -> None:
+        super().__init__(
+            f"The sector rules need daily candles for {', '.join(symbols)}, which are not saved."
+            " Download them first"
+        )
+        self.symbols = symbols
+
+
 class InsufficientUniverseDataError(Exception):
     pass
+
+
+def _closes_by_day(bars: list[Any]) -> dict[str, float]:
+    return {b.datetime.date().isoformat(): float(b.close) for b in bars}
+
+
+def _sector_inputs(
+    bars: dict[str, list[Any]], config: dict[str, Any], *, strict: bool
+) -> dict[str, Any]:
+    """Sector map and RSP / sector ETF closes for the sector rules (SRD-SCR-015.021)."""
+    missing = [sym for sym in SECTOR_SYMBOLS if not bars.get(sym)]
+    if missing and strict:
+        raise SectorDataUnavailableError(missing)
+    return {
+        "sectors": dict(config.get("sectors") or {}),
+        "sector_closes": {sym: _closes_by_day(bars[sym]) for sym in SECTOR_SYMBOLS
+                          if bars.get(sym)},
+    }
 
 
 def _compute_rs_ranks(
@@ -143,18 +172,21 @@ class IndicatorScreener:
         """
         rules = [r for r in rules_from_config(config) if r.enabled]
         market_caps: dict[str, float] = dict(config.get("market_caps") or {})
+        sector = (_sector_inputs(bars, config, strict=strict)
+                  if any(r.indicator_id in SECTOR_RULES for r in rules) else {})
 
         if not any(r.indicator_id == "rs_index" for r in rules):
-            return rules, RuleContext(market_caps=market_caps)
+            return rules, RuleContext(market_caps=market_caps, **sector)
 
         benchmark_sym: str = config.get("benchmark_symbol", "SPY")
         bench_bars = bars.get(benchmark_sym, [])
         if not bench_bars:
             if strict:
                 raise BenchmarkDataUnavailableError(benchmark_sym)
-            return rules, RuleContext(market_caps=market_caps)
+            return rules, RuleContext(market_caps=market_caps, **sector)
         return rules, RuleContext(
             rs_ranks=_compute_rs_ranks(symbols, bars),
             market_caps=market_caps,
             benchmark=BarArrays.from_bars(bench_bars),
+            **sector,
         )
