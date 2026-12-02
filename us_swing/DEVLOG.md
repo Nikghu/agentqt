@@ -2,6 +2,14 @@
 
 ---
 
+## [20261202] Tests — screener registry put back after each test
+
+- Type: Bugfix (tests only)
+- Change: `tests/screener/conftest.py` saves and restores the screener registry, so backtest tests run after screener tests no longer fail with "indicator_composite is not registered" (T287 done, T286 reworded)
+- Result: core + screener + backtest + MCP + backtest GUI in one run: 870 pass, 2 old failures (T267)
+
+---
+
 ## [20261202] SCR + BKT + GUI — Sector rules move to the screener
 
 - Type: Feature

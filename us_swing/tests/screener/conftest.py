@@ -83,10 +83,12 @@ def make_indicator_config(
 
 @pytest.fixture(autouse=True)
 def _clear_registry():
-    """Wipe ScreenerRegistry before and after each test."""
+    """Start each test with an empty ScreenerRegistry, then put the built-in screeners back."""
+    saved = dict(ScreenerRegistry._registry)
     ScreenerRegistry._clear()
     yield
     ScreenerRegistry._clear()
+    ScreenerRegistry._registry.update(saved)
 
 
 # ---------------------------------------------------------------------------
