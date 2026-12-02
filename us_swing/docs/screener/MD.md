@@ -6,6 +6,7 @@
 **Status:** Draft
 **Last Updated:** 2026-05-06
 **Project:** US Swing Trading System
+> v2.7.0: M43 `_sector.py` added; M23 adds sector rules and bool params, M26 adds the sector context, M24 shows bool params by name, M04 builds sector inputs, executor passes `sectors` (SRD-SCR-015.020–.022).
 > v2.6.1: M25 adds `n_bar_breakdown()`, M23 adds Breakdown and RS at most, M26 adds `rs_slope_down()` (SRD-SCR-015.018–.019).
 > v2.6.0: FO-SCR-018 modules M41 (`_company.py`), M42 (`_review.py`) added; M37, M10, M01 extended (SRD-SCR-020.001–.009).
 > v2.5.0: FO-SCR-017 modules M38 (`_news.py`), M39 (`_research.py`), M40 (`_cache.py`) added; M37, M06, M10, M01 extended (SRD-SCR-019.001–.007).
@@ -41,6 +42,7 @@
 | MD-SCR-015.006.M24 | SRD-SCR-015.004–.007, .015 | `src/us_swing/core/indicator_rules/_rules.py` | Rule model, condition enum, config schema v2, legacy `filters` mapping and summary text. | `Rule`, `default_rule()`, `rules_from_config()`, `rules_to_config()`, `rule_label()`, `rule_summary()`, `params_summary()`, `settings_summary()`, `config_summary()` | `_catalogue.py` | Implemented |
 | MD-SCR-015.008.M25 | SRD-SCR-015.008 | `src/us_swing/core/indicator_rules/_ta.py` | TA-Lib backed indicator series on numpy arrays. | `BarArrays`, `Series`, `ema()`, `rsi()`, `atr_pct()`, `macd()`, `ppo()`, `volume_ratio()`, `n_bar_breakout()`, `safe_div()` | `talib`, `numpy` | Implemented |
 | MD-SCR-015.009.M26 | SRD-SCR-015.009, .012 | `src/us_swing/core/indicator_rules/_evaluate.py` | Evaluates one rule on one symbol's arrays, including RS and market-cap context. | `RuleContext`, `evaluate_rule(rule, symbol, arrays, ctx)`, `rs_slope_up()` | `_catalogue.py`, `_rules.py`, `numpy` | Implemented |
+| MD-SCR-015.020.M43 | SRD-SCR-015.020 | `src/us_swing/core/indicator_rules/_sector.py` | Sector rule values from RSP and sector ETF closes: gain gap, rank and Rotation Map box. | `sector_moves()`, `sector_ranks()`, `sector_boxes()`, `sector_table()`, `sector_value()`, `SECTOR_RULES` | `core/market_breadth`, `core/stock_context` | Implemented |
 | MD-SCR-014.008.M20 | SRD-SCR-014.008 | `src/us_swing/gui/ai_model_store.py` | Persistent JSON store for user-defined custom AI models. Merges built-in model presets with custom entries for the Cloud AI config dialog. Provides OpenRouter probe-based model validation. | `CustomAIModel`, `load_custom_models()`, `save_custom_models()`, `all_model_rows()`, `validate_model(model_id, api_key) -> tuple[bool, str]` | `screener/screeners/_cloud_ai_models.py`, `screener/screeners/_api_key_store.py`, `openai` (lazy) | Implemented |
 
 ### Cross-Module Modifications for FO-SCR-013

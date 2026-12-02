@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
+> v1.12.0: MD-BKT-002.093.M16 boxes from `core.market_breadth.quadrant()`; MD-BKT-002.001.M01 `SectorFilterSpec.longs/shorts` (SRD-BKT-002.101–.102).
 > v1.11.0: MD-BKT-001.021.M03/.M04, MD-BKT-002.100.M07 — no wrong floors; SPY start check (SRD-BKT-001.021, SRD-BKT-002.100, ISS-BKT-0006).
 > v1.10.0: MD-BKT-001.020.M04/.M02 — IBKR first trade date (SRD-BKT-001.020, ISS-BKT-0005).
 > v1.9.0: MD-BKT-001.005.M03 `plan()` starts daily-only symbols `DAILY_ONLY_LEAD` (100 days) early; app adds RSP and sector ETFs (SRD-BKT-001.018).
@@ -43,7 +44,7 @@
 
 | MD ID | SRD | File | Purpose | Public API | Depends on | Async |
 |---|---|---|---|---|---|---|
-| MD-BKT-002.001.M01 | SRD-BKT-002.001, .094 | `us_swing/src/us_swing/backtest/spec.py` | Run plan, JSON, validation and variants | `RunPlan`, `Period`, `UniverseSpec`, `ScreenerSpec`, `StrategySpec`, `AccountSpec`, `CostSpec`, `Variant`, `validate()`, `variants()` | — | No |
+| MD-BKT-002.001.M01 | SRD-BKT-002.001, .094, .102 | `us_swing/src/us_swing/backtest/spec.py` | Run plan, JSON, validation and variants | `RunPlan`, `Period`, `UniverseSpec`, `ScreenerSpec`, `StrategySpec`, `AccountSpec`, `CostSpec`, `Variant`, `validate()`, `variants()` | — | No |
 | MD-BKT-002.004.M02 | SRD-BKT-002.004 | `us_swing/src/us_swing/backtest/universe.py` | Resolve the stock list | `resolve()` | `spec` | No |
 | MD-BKT-002.005.M03 | SRD-BKT-002.005 | `us_swing/src/us_swing/backtest/cache.py` | Keyed step cache with atomic writes and cleanup | `StepCache`, `make_key()`, `read()`, `write()`, `names()`, `cleanup()` | `pandas`, `pyarrow` | No |
 | MD-BKT-002.007.M04 | SRD-BKT-002.007 | `us_swing/src/us_swing/backtest/results.py` | Run rows in `results.db` | `ResultsStore`, `start_run()`, `finish_run()`, `list_runs()`, `get_run()` | `sqlite3` | No |
@@ -80,7 +81,7 @@ Also changed: `core/backtest_bridge.py` (MD-BKT-002.011.M08) adds `load_strategi
 | MD ID | SRD | File | Purpose | Public API | Depends on | Async |
 |---|---|---|---|---|---|---|
 | MD-BKT-002.030.M12 | SRD-BKT-002.030, .092, .093, .098, .099 | `us_swing/src/us_swing/backtest/steps/portfolio.py` | Step 3 day loop, money rules, exits, logs | `run_portfolio()`, `refusals()`, `StrategyRules`, `VariantResult` | `store`, `spec` | No |
-| MD-BKT-002.093.M16 | SRD-BKT-002.093, .095 | `us_swing/src/us_swing/backtest/steps/sectors.py` | Leading sectors: open sectors per session for longs and shorts, missing ETF check | `sector_gates()`, `missing_symbols()`, `SectorGate` | `spec.py`, `core/stock_context` | No | Implemented |
+| MD-BKT-002.093.M16 | SRD-BKT-002.093, .095, .101 | `us_swing/src/us_swing/backtest/steps/sectors.py` | Leading sectors: open sectors per session for longs and shorts, missing ETF check | `sector_gates()`, `missing_symbols()`, `SectorGate` | `spec.py`, `core/stock_context` | No | Implemented |
 
 Also changed: `backtest/results.py` (MD-BKT-002.007.M04) adds `save_variant()` and the four tables; `backtest/service.py` (MD-BKT-002.008.M05) adds `run_portfolio()`; `backtest/cli.py` (MD-BKT-002.009.M06) prints each variant's trades and net P&L.
 

@@ -201,19 +201,19 @@ def test_details_show_screener_name(view: ReportsView) -> None:
 
 
 def test_details_show_leading_sectors() -> None:
-    """UT-GUI-031.093.M09.T01: Report details show the Leading sectors setting, or Off."""
+    """UT-GUI-031.099.M09.T01: Report details show the picked sector boxes, or Off."""
     from dataclasses import replace
 
     from us_swing.backtest.spec import SectorFilterSpec
 
     rep = saved_report()
-    on = replace(rep.plan, sector_filter=SectorFilterSpec(True, 3, "1M", True))
+    on = replace(rep.plan, sector_filter=SectorFilterSpec(True, ("improving", "leading"), ()))
 
     off_rows = dict(plan_sections(rep))["UNIVERSE"]
     on_rows = dict(plan_sections(SavedReport(rep.run, on, 0, 0.0, 0.0, 0.0)))["UNIVERSE"]
 
-    assert ("Leading sectors", "Off") in off_rows
-    assert ("Leading sectors", "Top 3 · 1M · beats RSP") in on_rows
+    assert ("Sector filter", "Off") in off_rows
+    assert ("Sector filter", "Longs: Leading, Improving · Shorts: none") in on_rows
 
 
 def test_details_show_grow_with_pnl() -> None:
@@ -230,3 +230,17 @@ def test_details_show_grow_with_pnl() -> None:
 
     assert ("Grow with P&L", "Each strategy's own setting") in off_rows
     assert ("Grow with P&L", "All strategies") in on_rows
+
+
+def test_details_show_top_sectors() -> None:
+    """UT-GUI-031.100.M09.T01: Report details show a Top sectors setting the old way."""
+    from dataclasses import replace
+
+    from us_swing.backtest.spec import SectorFilterSpec
+
+    rep = saved_report()
+    top = replace(rep.plan, sector_filter=SectorFilterSpec(True, method="top", range="3M"))
+
+    rows = dict(plan_sections(SavedReport(rep.run, top, 0, 0.0, 0.0, 0.0)))["UNIVERSE"]
+
+    assert ("Sector filter", "Top 3 · 3M · beats RSP") in rows

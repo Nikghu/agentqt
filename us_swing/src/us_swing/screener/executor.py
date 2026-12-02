@@ -160,7 +160,7 @@ class PresetExecutor:
                 self._db.fetch_bars(symbols) if self._db is not None else {}
             )
 
-        combined = self.screen(preset, symbols, bars, market_caps)
+        combined = self.screen(preset, symbols, bars, market_caps, sectors)
 
         # --- Stage 3: LLM ranking (optional) ------------------------------
         ai_transcript: list[AITranscriptTurn] = []
@@ -184,7 +184,8 @@ class PresetExecutor:
                     if hasattr(screener, "screen_detailed"):
                         detail_map = screener.screen_detailed(
                             passing_syms, bars,
-                            {**ref.config, "market_caps": market_caps or {}},
+                            {**ref.config, "market_caps": market_caps or {},
+                             "sectors": sectors or {}},
                         )
                         for sym, det in detail_map.items():
                             if sym in combined:
@@ -222,6 +223,7 @@ class PresetExecutor:
         symbols: list[str],
         bars: dict[str, list[Any]],
         market_caps: dict[str, float] | None = None,
+        sectors: Mapping[str, str] | None = None,
     ) -> dict[str, dict[str, Any]]:
         """Run the rule stages only: pre-filter, screeners and group/weight logic.
 
@@ -240,7 +242,7 @@ class PresetExecutor:
             len(symbols),
             (time.perf_counter() - t0) * 1000,
         )
-        stage2 = self._run_stage2(preset, filtered, bars, market_caps)
+        stage2 = self._run_stage2(preset, filtered, bars, market_caps, sectors)
         return self._combine_results(preset, stage2, filtered)
 
     # ------------------------------------------------------------------
@@ -253,11 +255,13 @@ class PresetExecutor:
         symbols: list[str],
         bars: dict[str, list[Any]],
         market_caps: dict[str, float] | None = None,
+        sectors: Mapping[str, str] | None = None,
     ) -> dict[str, dict[str, tuple[bool, float]]]:
         """Call every enabled screener and collect per-symbol (passed, score).
 
-        ``market_caps`` is passed to each screener as ``config["market_caps"]``
-        (SRD-SCR-015.012); screeners that do not use it ignore the key.
+        ``market_caps`` and ``sectors`` are passed to each screener as
+        ``config["market_caps"]`` (SRD-SCR-015.012) and ``config["sectors"]``
+        (SRD-SCR-015.021); screeners that do not use them ignore the keys.
 
         Returns:
             ``{screener_id: {symbol: (passed, score)}}``
@@ -292,7 +296,8 @@ class PresetExecutor:
         # is synchronous in every implementation, so asyncio provides no benefit.
         def _apply(ref: Any) -> tuple[str, dict[str, tuple[bool, float]]]:
             screener = registry.get(ref.screener_id)
-            config = {**ref.config, "market_caps": market_caps or {}}
+            config = {**ref.config, "market_caps": market_caps or {},
+                      "sectors": sectors or {}}
             return ref.screener_id, screener.apply(symbols, bars, config)
 
         with concurrent.futures.ThreadPoolExecutor(

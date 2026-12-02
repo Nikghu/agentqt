@@ -2,6 +2,63 @@
 
 ---
 
+## [20261202] Tests — screener registry put back after each test
+
+- Type: Bugfix (tests only)
+- Change: `tests/screener/conftest.py` saves and restores the screener registry, so backtest tests run after screener tests no longer fail with "indicator_composite is not registered" (T287 done, T286 reworded)
+- Result: core + screener + backtest + MCP + backtest GUI in one run: 870 pass, 2 old failures (T267)
+
+---
+
+## [20261202] SCR + BKT + GUI — Sector rules move to the screener
+
+- Type: Feature
+- FO(s): FO-SCR-013, FO-BKT-002, FO-GUI-031
+- RN: RN-SCR-2.15.0-20261202, RN-BKT-1.24.0-20261202, RN-GUI-2.17.0-20261202
+- Artifacts updated: SRD-SCR-015.020–.022, SRD-BKT-002.104, SRD-GUI-031.101, MD (M43 new), UTCD, TRACE, Code (core/indicator_rules/_sector.py new, _catalogue/_evaluate/_rules, screeners/indicator.py, executor.py, backtest steps/stocks.py, service.py, portfolio.py, spec.py, steps/sectors.py deleted, gui/backtest_builder.py, indicator_params_dialog.py, screener_panel.py), Tests, RN, TODO T285–T287
+- User: sector filter belongs at screener level (more flexible; long / short set per preset); keep backtest setup simple
+
+---
+
+## [20261202] BKT + GUI — Sector filter tabs: Map boxes / Top sectors
+
+- Type: Feature
+- FO(s): FO-BKT-002, FO-GUI-031
+- RN: RN-BKT-1.23.0-20261202, RN-GUI-2.16.0-20261202
+- Artifacts updated: SRD-BKT-002.103, SRD-GUI-031.100, UTCD, TRACE, Code (backtest/spec.py, steps/sectors.py, gui/backtest_builder.py, backtest_reports.py, backtest_report_view.py), Tests, RN, TODO T284
+- User: map boxes gave +69.9% vs +93.4% for old Top 3 · 3M (Bast); wanted the old setup back in a second tab
+
+---
+
+## [20261202] GUI — Backtest From date starts at first saved day
+
+- Type: Enhancement
+- FO(s): FO-GUI-031
+- Artifacts updated: SRD-GUI-031.087 (v2.150.1), UTCD UT-GUI-031.087.M02.T01 (v1.63.1), Code (gui/backtest_builder.py), Tests, TODO T283
+- User: wanted Period → From to default to the start of Backtest Data, not one year back
+
+---
+
+## [20261201] BKT + GUI — Sector filter by Rotation Map box
+
+- Type: Feature
+- FO(s): FO-BKT-002, FO-GUI-031
+- RN: RN-BKT-1.22.0-20261201, RN-GUI-2.15.0-20261201
+- Artifacts updated: SRD-BKT-002.101–.102, SRD-GUI-031.098–.099, MD notes, UTCD, TRACE, Code (backtest/steps/sectors.py, spec.py, core/market_breadth.py, gui/backtest_builder.py, backtest_reports.py, backtest_report_view.py), Tests, RN, TODO T282
+- User: Top N / Must beat RSP was confusing for shorts; picked map boxes per side (defaults longs Leading + Improving, shorts Lagging + Weakening)
+
+---
+
+## [20261201] GUI — Indicator list name no longer overlaps "in use" (ISS-GUI-0026)
+
+- Type: Bug fix
+- FO(s): FO-GUI-015
+- RN: RN-GUI-2.14.3-20261201
+- Artifacts updated: ISS-GUI-0026, UTCD, Code (gui/indicator_library_model.py), Tests, RN
+- User: screenshot showed "Breakdown (N-bar low)" drawn over "in use"; also asked for a clearer short-side label on Leading sectors ("Beat RSP (longs) / trail RSP (shorts)")
+
+---
+
 ## [20261201] MCP — Screener preset tools (create, change after Yes)
 
 - Type: Feature

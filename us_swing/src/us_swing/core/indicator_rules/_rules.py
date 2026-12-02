@@ -174,6 +174,8 @@ def settings_summary(rule: Rule) -> str:
 
 def format_param_values(params: Sequence[ParamSpec], values: Mapping[str, float]) -> str:
     """Labelled text for one parameter (``period 14``), values joined for several, else ``""``."""
+    if params and all(p.kind == "bool" for p in params):
+        return ", ".join(p.label for p in params if values.get(p.key, p.default) >= 0.5) or "none"
     if len(params) == 1:
         p = params[0]
         return p.display.format(_num(values.get(p.key, p.default)))

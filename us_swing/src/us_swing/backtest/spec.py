@@ -96,14 +96,20 @@ class CostSpec:
     slippage_bps: float = 5.0
 
 
-SECTOR_RANGES = ("1W", "1M", "3M")
+QUADRANTS = ("leading", "improving", "weakening", "lagging")
 
 
 @dataclass(frozen=True)
 class SectorFilterSpec:
-    """Leading sectors: longs in the top N sectors vs RSP, shorts in the bottom N (SRD-BKT-002.094)."""
+    """Sector filter of older runs, kept only so their Report details still show it.
+
+    SRD-BKT-002.104: sector rules now live in the screener; runs ignore this setting.
+    """
 
     enabled: bool = False
+    longs: tuple[str, ...] = ("leading", "improving")
+    shorts: tuple[str, ...] = ("lagging", "weakening")
+    method: str = "boxes"
     top_n: int = 3
     range: str = "1W"
     beat_benchmark: bool = True
@@ -151,7 +157,8 @@ class RunPlan:
             "account": {"capital": _one_or_list(a.capital), "grow_with_pnl": a.grow_with_pnl,
                         "max_daily_loss_pct": a.max_daily_loss_pct, "when_full": a.when_full},
             "costs": {"per_order": c.per_order, "slippage_bps": c.slippage_bps},
-            **({"sector_filter": {"enabled": True, "top_n": f.top_n, "range": f.range,
+            **({"sector_filter": {"enabled": True, "method": f.method, "longs": list(f.longs),
+                                  "shorts": list(f.shorts), "top_n": f.top_n, "range": f.range,
                                   "beat_benchmark": f.beat_benchmark}} if f.enabled else {}),
         }
 
@@ -205,6 +212,10 @@ class RunPlan:
             ),
             sector_filter=SectorFilterSpec(
                 enabled=bool(f.get("enabled", sector.enabled)),
+                longs=_strs(f["longs"]) if "longs" in f else sector.longs,
+                shorts=_strs(f["shorts"]) if "shorts" in f else sector.shorts,
+                method=str(f.get("method", "top" if "top_n" in f and "longs" not in f
+                                 else sector.method)),
                 top_n=int(f.get("top_n", sector.top_n)),
                 range=str(f.get("range", sector.range)),
                 beat_benchmark=bool(f.get("beat_benchmark", sector.beat_benchmark)),
@@ -268,11 +279,6 @@ class RunPlan:
             errors.append(f"Unknown rule when money is short: {a.when_full}")
         if self.costs.per_order < 0 or self.costs.slippage_bps < 0:
             errors.append("Costs cannot be negative")
-        sector = self.sector_filter
-        if sector.enabled and not 1 <= sector.top_n <= 11:
-            errors.append("Leading sectors: Top must be between 1 and 11")
-        if sector.enabled and sector.range not in SECTOR_RANGES:
-            errors.append(f"Leading sectors: unknown period {sector.range}")
         if self.variant_count() > MAX_VARIANTS:
             errors.append(
                 f"{self.variant_count()} variants is more than the limit of {MAX_VARIANTS}"

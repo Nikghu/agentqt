@@ -308,3 +308,43 @@ def test_015_old_private_helpers_removed():
         assert not hasattr(module, name), name
     source = inspect.getsource(screener_pkg)
     assert 'register("indicator_composite", IndicatorScreener)' in source
+
+
+def _etf_bars(pct: float, n: int = 30) -> list:
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+
+    start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    return [SimpleNamespace(datetime=start + timedelta(days=i), open=1.0, high=1.0, low=1.0,
+                            close=100 * (1 + pct / 100) ** i, volume=1.0) for i in range(n)]
+
+
+def test_015_sector_rank_rule_in_screener():
+    """UT-SCR-015.021.M04.T01: Sector rank ≤ 2 passes only stocks in the 2 strongest sectors."""
+    from us_swing.core.indicator_rules import Condition, Rule, rules_to_config
+    from us_swing.core.stock_context import SECTOR_SYMBOLS
+
+    moves = {"XLK": 2.0, "XLF": 1.0, "XLE": -2.0}
+    bars = {sym: _etf_bars(moves.get(sym, 0.0)) for sym in SECTOR_SYMBOLS}
+    stocks = {"AAPL": "Information Technology", "JPM": "Financials", "XOM": "Energy"}
+    bars.update({s: make_bars(s, n=30, seed=i) for i, s in enumerate(stocks)})
+    rule = Rule("sector_rank", Condition.AT_MOST, 2.0, params={"lookback": 5})
+    config = {**rules_to_config([rule]), "sectors": stocks}
+
+    result = IndicatorScreener().apply(list(stocks), bars, config)
+
+    assert {s for s, (ok, _score) in result.items() if ok} == {"AAPL", "JPM"}
+
+
+def test_015_sector_rule_needs_rsp_and_etfs():
+    """UT-SCR-015.021.M04.T02: A missing RSP stops a strict run with one plain message."""
+    from us_swing.core.indicator_rules import Condition, Rule, rules_to_config
+    from us_swing.screener.screeners.indicator import SectorDataUnavailableError
+
+    rule = Rule("sector_vs_rsp", Condition.AT_LEAST, 0.0, params={"lookback": 5})
+    bars = {"AAPL": make_bars("AAPL", n=30)}
+
+    with pytest.raises(SectorDataUnavailableError, match="RSP"):
+        IndicatorScreener().apply(["AAPL"], bars, rules_to_config([rule]))
+    detail = IndicatorScreener().screen_detailed(["AAPL"], bars, rules_to_config([rule]))
+    assert detail["AAPL"] == {"Sector vs RSP": None}

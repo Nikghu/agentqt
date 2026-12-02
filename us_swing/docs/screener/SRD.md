@@ -6,6 +6,7 @@
 **Status:** Draft
 **Last Updated:** 2026-11-18
 > Note 2026-11-19: SRD-SCR-007.011 "Creator can check multiple" is changed by SRD-GUI-042.007 — one trading style only (user request).
+> v2.14.0: SRD-SCR-015.020–.022 added (Approved by user 2026-12-02 (chat)) — Sector rank, Sector vs RSP % and Sector map box rules; moved from the backtest sector filter.
 > v2.13.0: SRD-SCR-015.018–.019 added and approved by user 2026-11-30 (chat) — Breakdown (N-bar low) rule and RS Index "at most" for short screeners.
 > v2.12.2: SRD-SCR-020.001–.009 Implemented (RN-SCR-2.13.0-20261118).
 > v2.12.1: FO-SCR-018 and SRD-SCR-020.001–.009 approved by user 2026-11-18.
@@ -263,6 +264,9 @@
 | SRD-SCR-015.017 | FO-SCR-013 | Must | The private `_atr_pct`, `_rsi`, `_volume_ratio` and `_is_breakout` helpers in `indicator.py` are removed in favour of the catalogue. | — | — | Registry id `indicator_composite` unchanged | Implemented |
 | SRD-SCR-015.018 | FO-SCR-013 | Must | The catalogue lists Breakdown (N-bar low): true when the close is below the lowest close of the previous N bars. | daily bars, lookback | pass / fail | Lookback 1–252, default 10; mirror of Breakout | Implemented |
 | SRD-SCR-015.019 | FO-SCR-013 | Must | RS Index also allows "at most"; with a slope set, at most needs a falling RS line and at least a rising one. | rank, benchmark | pass / fail | Existing at-least rules unchanged | Implemented |
+| SRD-SCR-015.020 | FO-SCR-013 | Should | The catalogue lists Sector rank (1 = strongest of 11 by ETF gain minus RSP gain over N bars), Sector vs RSP % (that gain gap) and Sector map box (true when the sector's Rotation Map box is ticked). | stock sector, RSP and sector ETF closes | value, pass / fail | Lookback 5–252, default 63; boxes use the Dashboard map maths; unknown sector or too few closes fails; Approved by user 2026-12-02 (chat) | Implemented |
+| SRD-SCR-015.021 | FO-SCR-013 | Should | A run with a sector rule gets each stock's GICS sector and the RSP and sector ETF bars; with any of them missing it stops with one plain message. | universe sectors, bars | rule context or message | Live screener fetches RSP and the 11 ETFs with the stocks; Details shows the value; Approved by user 2026-12-02 (chat) | Implemented |
+| SRD-SCR-015.022 | FO-SCR-013 | Should | Yes / no rule settings show as tick boxes in the settings popup and as ticked names in the Settings column. | user input | params 1 / 0 | Sector map box: Leading, Improving, Weakening, Lagging; default Leading + Improving; Approved by user 2026-12-02 (chat) | Implemented |
 
 ---
 

@@ -157,17 +157,17 @@ def test_added_dates_by_universe_mode(store: BacktestStore, tmp_path: Path, mode
     assert svc._added_dates(plan) == expected
 
 
-def test_leading_sectors_needs_etf_data(store: BacktestStore, tmp_path: Path) -> None:
-    """UT-BKT-002.095.M05.T01: With Leading sectors on, missing RSP or ETF data is an Estimate error."""
-    from dataclasses import replace
+def test_sector_rules_need_etf_data(store: BacktestStore, tmp_path: Path) -> None:
+    """UT-BKT-002.104.M05.T01: A preset with sector rules and no RSP / ETF data is an Estimate error."""
+    from tests.backtest.test_stocks import _sector_preset
 
-    from us_swing.backtest.spec import SectorFilterSpec
-
-    svc, _ = _service(store, tmp_path)
+    results = ResultsStore(tmp_path / "results.db")
+    svc = BacktestService(store, StepCache(tmp_path / "cache"), results,
+                          lambda: _RECORDS, lambda _p, _u: _sector_preset())
+    plain, _ = _service(store, tmp_path / "plain")
     plan = plan_for(date(2025, 3, 3), date(2025, 3, 10), _NAMES)
-    on = replace(plan, sector_filter=SectorFilterSpec(enabled=True))
 
-    errors = svc.estimate(on, "u").errors
+    errors = svc.estimate(plan, "u").errors
 
-    assert any(e.startswith("Leading sectors needs daily data for RSP, XLK") for e in errors)
-    assert not any(e.startswith("Leading sectors") for e in svc.estimate(plan, "u").errors)
+    assert any(e.startswith("This screener uses sector rules") for e in errors)
+    assert not any("sector rules" in e for e in plain.estimate(plan, "u").errors)

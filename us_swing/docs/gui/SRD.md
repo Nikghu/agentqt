@@ -1,10 +1,14 @@
 # Software Requirements Document — GUI Module (GUI)
 
 **Document ID:** SRD-GUI
-**Version:** 2.144.0
+**Version:** 2.152.0
 **Traces To:** FO-GUI v2.6.0
 **Status:** Draft
 **Last Updated:** 2026-11-27
+> v2.152.0: SRD-GUI-031.101 added (Approved by user 2026-12-02 (chat)) — Sector filter card removed from the backtest setup (SRD-GUI-031.092, .098, .100 retired); sector rules are in the screener.
+> v2.151.0: SRD-GUI-031.100 added (Approved by user 2026-12-02 (chat)) — Sector filter card tabs Map boxes / Top sectors; SRD-GUI-031.099 chip text now "Sector not picked".
+> v2.150.1: SRD-GUI-031.087 changed by user 2026-12-02 (chat) — untouched From is the first saved day.
+> v2.150.0: SRD-GUI-031.098–.099 added and approved by user 2026-12-01 (chat) — sector filter card with Rotation Map boxes; replaces SRD-GUI-031.092 fields.
 > v2.155.0: SRD-GUI-048.008 added — Sector Rotation removed from the Trading right tile; it stays on the Market page (user asked 2026-11-30).
 > v2.154.0: SRD-GUI-048.007 added — calendar date under every column (user asked 2026-11-30).
 > v2.153.0: Section FO-GUI-048 added — SRD-GUI-048.001–.006 (Dashboard Market page), approved by user 2026-11-30 (chat).
@@ -816,7 +820,7 @@
 | SRD-GUI-031.084 | FO-GUI-031 | Should | The Backtest Inspector chart offers a 30m choice next to 3m, 15m and 1D. | picked trade | 30m candles around the trade | Shows 5 days before the entry | Implemented |
 | SRD-GUI-031.085 | FO-GUI-031 | Should | The Screener page Source offers No screener; it disables Preset, Stocks per day and AI ranking, and the data check warns above 50 stocks. | Source choice | plan, data check line | Warning text: Step 2 will be slow | Implemented |
 | SRD-GUI-031.086 | FO-GUI-031 | Should | A new backtest plan starts with Daily loss stop 10 % and Commission $0 per order; only Capital comes from the active user. | new plan | start values | Replaces the user loss default of .030; saved plans keep their values, and old plan files without a commission still read $1 | Implemented |
-| SRD-GUI-031.087 | FO-GUI-031 | Should | From and To only allow days inside the run range (SRD-BKT-002.088, reopened 2026-11-22); until the user picks a date, To is the last saved day and From one year before it. | data check | date limits and values | Picked or loaded dates are kept, or moved to the nearest edge; no saved data allows 2000 to today | Implemented |
+| SRD-GUI-031.087 | FO-GUI-031 | Should | From and To only allow days inside the run range (SRD-BKT-002.088, reopened 2026-11-22); until the user picks a date, To is the last saved day and From the first saved day. | data check | date limits and values | Picked or loaded dates are kept, or moved to the nearest edge; no saved data allows 2000 to today | Implemented |
 | SRD-GUI-031.088 | FO-GUI-031 | Should | The Trade list shows Duration in days (one decimal) instead of hours, plus Allocated capital (entry price × qty) and Available capital (free capital at entry). | saved trades | three columns | Approved by user 2026-11-25 (chat); old runs show a dash for Available; replaces the hours column of SRD-GUI-031.053 | Implemented |
 | SRD-GUI-031.089 | FO-GUI-031 | Should | The Trade list shows an Entry row and an Exit row per trade in time order, with Trade and Time columns, and Available capital as start capital less open trades after each row. | saved trades, start capital | event rows | Approved by user 2026-11-26 (chat); first trade of $4,000 at $982.58 shows $3,017.42; P&L, Duration and Exit reason on Exit rows only; replaces the time and price columns of SRD-GUI-031.053 and Available of SRD-GUI-031.088 | Implemented |
 | SRD-GUI-031.090 | FO-GUI-031 | Should | The Trade list shades the Available capital cell light red when it is above 80% of the start capital (money mostly idle). | event rows, start capital | cell shade | Approved by user 2026-11-26 (chat); exactly 80% stays plain; no shade when start capital is unknown | Implemented |
@@ -827,6 +831,10 @@
 | SRD-GUI-031.095 | FO-GUI-031 | Should | The backtest Trade list has a Total P&L column after P&L % that shows, on each Exit row, the net P&L of all trades closed so far. | trades | column | Approved by user 2026-11-27 (chat); Entry rows empty; green above 0, red below; counts all trades, not only the filtered ones | Implemented |
 | SRD-GUI-031.096 | FO-GUI-031 | Should | The Trade list names the SRD-GUI-031.095 column Cumulative P&L, adds Cumulative P&L % (cumulative P&L as % of start capital) after it, and shows a Sector column after Symbol. | trades, start capital, stock sectors | columns | Approved by user 2026-11-28 (chat); % shows a dash when start capital is unknown; a stock with no sector shows Unknown | Implemented |
 | SRD-GUI-031.097 | FO-GUI-031 | Should | The backtest setup Money card has a Grow with P&L tick box, off by default, saved in the run plan and shown in Report details. | user tick | plan setting | Approved by user 2026-11-28 (chat) | Implemented |
+| SRD-GUI-031.098 | FO-GUI-031 | Should | The Stocks page Sector filter card has an on/off tick and a grid of Longs and Shorts rows by Leading, Improving, Weakening and Lagging columns. | user input | plan setting | Box names in the map's colours; grid greyed while off; replaces Top N, Period and Must beat RSP; Approved by user 2026-12-01 (chat) | Implemented |
+| SRD-GUI-031.099 | FO-GUI-031 | Should | Report details show "Sector filter: Longs: … · Shorts: …" or Off, and skip chips read "Sector not picked (long)" and "(short)". | plan, skips | text | Approved by user 2026-12-01 (chat) | Implemented |
+| SRD-GUI-031.100 | FO-GUI-031 | Should | The Sector filter card has two tabs, Map boxes (the box grid) and Top sectors (Top N, Period, Must beat RSP); report details show "Top 3 · 1W · beats RSP" for Top sectors. | user input | plan setting, text | Old Top N runs open on Top sectors; the Stocks line shows "· top N sectors"; Approved by user 2026-12-02 (chat) | Implemented |
+| SRD-GUI-031.101 | FO-GUI-031 | Should | The backtest setup Stocks page has no Sector filter card; sector choices are screener rules. | none | page layout | Report details still show an old run's setting (SRD-GUI-031.093, .099); Approved by user 2026-12-02 (chat) | Implemented |
 
 ## FO-GUI-032 — Strategies Views
 

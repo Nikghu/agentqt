@@ -200,3 +200,26 @@ def test_group_configure_cancel_keeps_old_config(
     with qtbot.assertNotEmitted(group.changed):
         group._open_indicator_config("indicator")
     assert group._configs["indicator"] == old
+
+
+def test_bool_settings_show_tick_boxes(qtbot: QtBot) -> None:
+    """UT-SCR-015.022.M05.T01: Sector map box settings are tick boxes; values round trip as 1 / 0."""
+    from PyQt6.QtWidgets import QCheckBox
+
+    from us_swing.core.indicator_rules import get_spec
+    from us_swing.gui.indicator_params_dialog import IndicatorParamsDialog
+
+    spec = get_spec("sector_box")
+    panel = IndicatorParamsDialog(spec, {"leading": 1, "improving": 0, "weakening": 1,
+                                         "lagging": 0})
+    qtbot.addWidget(panel)
+    boxes = {b.objectName(): b for b in panel.findChildren(QCheckBox)}
+
+    assert set(boxes) == {"param_leading", "param_improving", "param_weakening", "param_lagging"}
+    boxes["param_lagging"].setChecked(True)
+    assert panel.get_params() == {"leading": 1.0, "improving": 0.0, "weakening": 1.0,
+                                  "lagging": 1.0}
+    reset = [b for b in panel.findChildren(QPushButton) if b.objectName() == "param_reset_btn"][0]
+    assert reset.text() == "Reset to Leading, Improving"
+    reset.click()
+    assert panel.get_params()["weakening"] == 0.0

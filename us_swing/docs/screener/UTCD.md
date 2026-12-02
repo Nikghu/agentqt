@@ -1,7 +1,7 @@
 # Unit Test & Coverage Definition — Screener (SCR)
 
 **Document ID:** UTCD-SCR
-**Version:** 2.3.0
+**Version:** 2.4.0
 **Traces To:** MD-SCR v2.1.0
 **Status:** Draft
 **Last Updated:** 2026-04-25
@@ -465,6 +465,14 @@ Test files: `tests/core/test_indicator_catalogue.py` (M23), `tests/core/test_ind
 | UT-SCR-015.018.M26.T01 | MD-SCR-015.009.M26 | Positive | Breakdown below prior low | falling closes then 90 / 99; 3 bars | pass / fail / fail | Pass |
 | UT-SCR-015.019.M26.T01 | MD-SCR-015.009.M26 | Positive | RS at most, falling line | ranks 20/20/80, slope 20 | weak passes; rising and high rank fail | Pass |
 | UT-SCR-015.019.M26.T02 | MD-SCR-015.009.M26 | Negative | RS at least unchanged | rank 80, falling line | fail | Pass |
+| UT-SCR-015.020.M43.T01 | MD-SCR-015.020.M43 | Positive | Moves and ranks | XLK +2, XLF +1, XLE −2 a day, 5 bars | gain gap matches; ranks 1, 2, 11; too few closes empty | Pass |
+| UT-SCR-015.020.M26.T01 | MD-SCR-015.009.M26 | Positive | Sector rank rule | 4 moving sectors; ≤ 2 and ≥ 10 | top 2 stocks; bottom 2 stocks | Pass |
+| UT-SCR-015.020.M26.T02 | MD-SCR-015.009.M26 | Positive | Sector vs RSP rule | XLK +2, XLE −2; ≥ 0.5, ≤ −0.5 | Tech only; Energy only | Pass |
+| UT-SCR-015.020.M26.T03 | MD-SCR-015.009.M26 | Positive | Sector map box rule | 4 shaped ETF paths; Leading + Improving | same boxes as the Dashboard map; Tech + Utilities pass; "Leading, Improving" | Pass |
+| UT-SCR-015.020.M26.T04 | MD-SCR-015.009.M26 | Negative | Unknown sector or no data | unknown sector; no closes | fail with no value | Pass |
+| UT-SCR-015.021.M04.T01 | MD-SCR-002.001.M04 | Positive | Sector rule in the screener | ETF bars + sectors; rank ≤ 2 | AAPL, JPM pass; XOM fails | Pass |
+| UT-SCR-015.021.M04.T02 | MD-SCR-002.001.M04 | Negative | RSP missing | sector rule, no RSP bars | strict run raises naming RSP; details give None | Pass |
+| UT-SCR-015.022.M05.T01 | MD-GUI-015.011.M05 | Positive | Tick box settings | Sector map box popup | 4 tick boxes; 1 / 0 round trip; Reset to Leading, Improving | Pass |
 | UT-SCR-015.010.M04.T01 | MD-SCR-002.001.M04 | Positive | All rules pass | 2 lenient rules | `(True, 1.0)` | Pass |
 | UT-SCR-015.010.M04.T02 | MD-SCR-002.001.M04 | Negative | One of two rules fails | 1 lenient + 1 impossible rule | `(False, 0.5)` | Pass |
 | UT-SCR-015.010.M04.T03 | MD-SCR-002.001.M04 | Edge | Disabled rule is ignored | impossible rule with `enabled False` | `(True, 1.0)` | Pass |

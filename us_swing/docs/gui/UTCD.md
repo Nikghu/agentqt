@@ -1,14 +1,19 @@
 # Unit Test Case Document â€” GUI Module (GUI)
 
 **Document ID:** UTCD-GUI
-**Version:** 1.58.9
+**Version:** 1.65.0
 **Traces To:** MD-GUI v1.7.0
 **Status:** Draft
-**Last Updated:** 2026-11-23
+**Last Updated:** 2026-12-01
 **Project:** US Swing Trading System
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.65.0: UT-GUI-031.101.M02.T01 added; .098.M02.T01 and .100.M02.T01 retired (card removed).
+> v1.64.0: UT-GUI-031.100.M02.T01 and UT-GUI-031.100.M09.T01 added; .093.M04.T01 chip text "Sector not picked".
+> v1.63.1: UT-GUI-031.087.M02.T01 expects From = first saved day.
+> v1.63.0: UT-GUI-031.098.M02.T01 and UT-GUI-031.099.M09.T01 added; .092.M02.T01 and .093.M09.T01 retired; .093.M04.T01 chip names updated.
+> v1.62.4: UT-GUI-015.003.M04.T04 added — an in-use indicator name stops before the "in use" tag (ISS-GUI-0026).
 > v1.62.3: UT-GUI-031.079.M04.T03 added — a 0-trade run no longer crashes the report (ISS-GUI-0025).
 > v1.62.2: UT-GUI-048.008.M01.T01 added and replaces UT-GUI-025.021.M02.T01 (Sector Rotation tab removed); UT-GUI-048.004.M03.T01 checks the Play icon's tip.
 > v1.62.1: UT-GUI-048.007.M03.T01 added — calendar axis dates.
@@ -555,6 +560,7 @@ Test files: `tests/gui/test_indicator_rule_model.py` (M02, M03), `tests/gui/test
 | UT-GUI-015.003.M04.T01 | MD-GUI-015.003.M04 | Positive | Categories follow enum order and empty ones are hidden | `LibraryTreeModel()` | no Dividends/Others row; Price first | Pass |
 | UT-GUI-015.003.M04.T02 | MD-GUI-015.003.M04 | Positive | Category shows used / total | `set_usage({"rsi": 1})` | Momentum text ends "1 / 7" | Pass |
 | UT-GUI-015.003.M04.T03 | MD-GUI-015.003.M04 | Negative | Category rows cannot be selected or dragged | Momentum category index | flags lack `ItemIsSelectable` and `ItemIsDragEnabled` | Pass |
+| UT-GUI-015.003.M04.T04 | MD-GUI-015.003.M04 | Edge | In-use name keeps clear of the tag | `breakdown` in use, 240 px tree | name drawn left of the tag, cut with … | Pass |
 | UT-GUI-015.004.M04.T01 | MD-GUI-015.003.M04 | Positive | Search keeps matches and parent | filter "macd" | 3 items under Momentum | Pass |
 | UT-GUI-015.004.M04.T02 | MD-GUI-015.003.M04 | Negative | Search with no match empties the tree | filter "zzz" | proxy `rowCount() == 0` | Pass |
 | UT-GUI-015.005.M04.T01 | MD-GUI-015.003.M04 | Positive | In-use tag follows usage | usage `{"ema_50": 1}` then `{}` | `InUseRole` True then False | Pass |
@@ -1106,7 +1112,7 @@ Test files:
 | UT-GUI-031.090.M07.T01 | MD-GUI-031.053.M07 | Positive | Idle capital shaded red | 3 trades, $100 start; then no start | only the two $100 rows red ($80 = 80% plain); no shade without start | Pass |
 | UT-GUI-031.095.M07.T01 | MD-GUI-031.053.M07 | Positive | Cumulative P&L, % and Sector | 3 trades +30, −2, 0; capital 1000; AAPL sector known | Exit rows $30.00, $28.00, $28.00 and +3.00%, +2.80%; Entry rows empty; green; Sector name or Unknown | Pass |
 | UT-GUI-031.091.M04.T01 | MD-GUI-031.040.M04 | Positive | Not in index yet chip | 2 entries, 3 skips before Added date | chip "Not in index yet 3"; "2 of 5 entry signals were taken" | Pass |
-| UT-GUI-031.093.M04.T01 | MD-GUI-031.040.M04 | Positive | Sector chips | 4 not leading, 2 not weak | chips "Sector not leading 4", "Sector not weak 2" | Pass |
+| UT-GUI-031.093.M04.T01 | MD-GUI-031.040.M04 | Positive | Sector chips | 4 long, 2 short skips | "Sector not picked (long) 4", "(short) 2" | Pass |
 | UT-GUI-031.094.M04.T01 | MD-GUI-031.040.M04 | Positive | Same stocks and Edge rows | winning and losing report | Same stocks return 1.2%; Edge 0.8% green, −5.2% red | Pass |
 | UT-GUI-031.053.M03.T01 | MD-GUI-031.003.M03 | Positive | Trade list opens day | click trade #2 | Inspector tab; day 2026-03-03; chart on MSFT | Pass |
 | UT-GUI-031.054.M08.T01 | MD-GUI-031.054.M08 | Positive | Screener use | 3 sessions, one with no picks | traded / not traded per day; facts line | Pass |
@@ -1120,14 +1126,14 @@ Test files:
 | UT-GUI-031.055.M09.T06 | MD-GUI-031.055.M09 | Positive | Multi-select delete | 2 runs picked, Yes | one confirm; 2 delete calls; Delete (2) | Pass |
 | UT-GUI-031.055.M09.T07 | MD-GUI-031.055.M09 | Edge | Many sectors | 3 sectors | shown as "3 sectors" | Pass |
 | UT-GUI-031.055.M09.T08 | MD-GUI-031.055.M09 | Positive | Screener name | run with a saved screener | details show the screener name | Pass |
-| UT-GUI-031.093.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show the setting | plan off; plan on Top 3 1M | "Off"; "Top 3 · 1M · beats RSP" | Pass |
+| UT-GUI-031.093.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show the setting | plan off; plan on Top 3 1M | "Off"; "Top 3 · 1M · beats RSP" | Retired (UT-GUI-031.099.M09.T01) |
 | UT-GUI-031.082.M09.T01 | MD-GUI-031.055.M09 | Positive | Download HTML | Cancel, then a path | nothing, then one export call with the default file name offered; button back on; off with no run | Pass |
 | UT-GUI-031.083.M14.T01 | MD-GUI-031.083.M14 | Positive | Day-first date text | date, datetime, ET Timestamp | 04-03-2026, 02-11-2026, 31-12-2025 | Pass |
 | UT-GUI-031.084.M03.T01 | MD-GUI-031.003.M03 | Positive | Inspector 30m choice | chart timeframe picker | 30m offered between 15m and 1D; 5 days before entry | Pass |
 | UT-GUI-031.085.M01.T01 | MD-GUI-031.003.M03 | Positive | No screener choice | click No screener, then Replay, then load the plan | skip in plan; preset, stocks per day, AI disabled; side menu text; load restores | Pass |
 | UT-GUI-031.085.M03.T01 | MD-GUI-031.003.M03 | Edge | Data check warning | 50 and 51 stocks, no screener | "Step 1: no screener"; warning line only at 51 | Pass |
 | UT-GUI-031.086.M02.T01 | MD-GUI-031.002.M02 | Positive | New plan start values | capital default 5,000, nothing else set | capital (5000,), daily loss 10, commission 0 | Pass |
-| UT-GUI-031.087.M02.T01 | MD-GUI-031.002.M02 | Positive | Untouched dates fill from saved data | range 2023-05-01 – 2025-10-31, then 2025-06-02 – 2025-10-31 | 2024-10-31 – 2025-10-31; then From 2025-06-02; max date 2025-10-31 | Pass |
+| UT-GUI-031.087.M02.T01 | MD-GUI-031.002.M02 | Positive | Untouched dates fill from saved data | range 2023-05-01 – 2025-10-31, then 2025-06-02 – 2025-10-31 | 2023-05-01 – 2025-10-31; then From 2025-06-02; max date 2025-10-31 | Pass |
 | UT-GUI-031.087.M02.T02 | MD-GUI-031.002.M02 | Edge | Picked dates only clamped | pick 2024-01-02 – 2024-06-28; narrower ranges; then no data | kept, then moved to 2024-03-01 – 2024-05-31; no data allows from 2000 | Pass |
 | UT-GUI-031.055.M03.T01 | MD-GUI-031.003.M03 | Positive | Open saved run | Stocks per day 1 in builder, saved All | 4 steps Done; Detail tab; 2 trades; 3 picks | Pass |
 | UT-GUI-031.055.M03.T02 | MD-GUI-031.003.M03 | Positive | Reports tab refresh | show Reports tab | list reloaded | Pass |
@@ -1162,7 +1168,12 @@ Test files:
 | UT-GUI-031.073.M02.T01 | MD-GUI-031.002.M02 | Positive | Strategy table | tick first row | Strategy, 50, 100; plan has ST_A | Pass |
 | UT-GUI-031.073.M02.T02 | MD-GUI-031.002.M02 | Positive | Direction column after Strategy | one SHORT, one with no direction | Short, Long; money columns move one place right | Pass |
 | UT-GUI-031.074.M02.T01 | MD-GUI-031.002.M02 | Positive | Plan round trip | plan with sector, saved lists, strategy, capital | same plan after load | Pass |
-| UT-GUI-031.092.M02.T01 | MD-GUI-031.002.M02 | Positive | Leading sectors card | tick, Top 2, 3 months | greyed while off; plan and load_plan keep it; header "· leading 2 (3M)" | Pass |
+| UT-GUI-031.092.M02.T01 | MD-GUI-031.002.M02 | Positive | Leading sectors card | tick, Top 2, 3 months | greyed while off; plan and load_plan keep it; header "· leading 2 (3M)" | Retired (UT-GUI-031.098.M02.T01) |
+| UT-GUI-031.098.M02.T01 | MD-GUI-031.002.M02 | Positive | Sector box grid | tick on; untick long Improving and short Weakening | greyed while off; plan longs Leading, shorts Lagging; round trip; "· sector filter" | Retired (UT-GUI-031.101.M02.T01) |
+| UT-GUI-031.099.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show boxes | plan off; longs Improving + Leading | "Off"; "Longs: Leading, Improving · Shorts: none" | Pass |
+| UT-GUI-031.100.M02.T01 | MD-GUI-031.002.M02 | Positive | Top sectors tab | tick on; click Top sectors; Top 3, 3 months | page switches; plan top 3 3M; round trip opens Top sectors; "· top 3 sectors" | Retired (UT-GUI-031.101.M02.T01) |
+| UT-GUI-031.100.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show Top sectors | Top sectors 3M | "Top 3 · 3M · beats RSP" | Pass |
+| UT-GUI-031.101.M02.T01 | MD-GUI-031.002.M02 | Positive | No Sector filter card | Stocks page | no "Sector filter" title; Stocks line "S&P 500" | Pass |
 | UT-GUI-031.097.M02.T01 | MD-GUI-031.002.M02 | Positive | Grow with P&L tick | default; tick; load_plan | off; plan on, kept, summary says growing | Pass |
 | UT-GUI-031.097.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show Grow with P&L | plan off; plan on | Each strategy's own setting; All strategies | Pass |
 | UT-GUI-013.025.M01.T01 | MD-GUI-013.001.M01 | Positive | Strategy Grow with P&L tick | new; edit ticked; save | off; on; saved on | Pass |

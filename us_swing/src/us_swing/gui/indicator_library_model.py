@@ -19,6 +19,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QColor, QPainter, QStandardItem, QStandardItemModel
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QStyle,
     QStyledItemDelegate,
     QStyleOptionViewItem,
     QTreeView,
@@ -167,11 +168,20 @@ class LibraryItemDelegate(QStyledItemDelegate):
     def paint(
         self, painter: QPainter | None, option: QStyleOptionViewItem, index: QModelIndex
     ) -> None:
-        super().paint(painter, option, index)
-        if painter is None:
+        if painter is None or not index.data(InUseRole):
+            super().paint(painter, option, index)
             return
-        if not index.data(InUseRole):
-            return
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        style = opt.widget.style() if opt.widget else None
+        if style is not None:
+            style.drawPrimitive(
+                QStyle.PrimitiveElement.PE_PanelItemViewItem, opt, painter, opt.widget
+            )
+        opt = QStyleOptionViewItem(option)
+        opt.rect = option.rect.adjusted(0, 0, -self.tag_width(option), 0)
+        opt.textElideMode = Qt.TextElideMode.ElideRight
+        super().paint(painter, opt, index)
         painter.save()
         painter.setPen(QColor(C.BLUE))
         painter.drawText(
@@ -180,6 +190,11 @@ class LibraryItemDelegate(QStyledItemDelegate):
             _IN_USE_TEXT,
         )
         painter.restore()
+
+    @staticmethod
+    def tag_width(option: QStyleOptionViewItem) -> int:
+        """Space kept free on the right for the "in use" tag (ISS-GUI-0026)."""
+        return option.fontMetrics.horizontalAdvance(_IN_USE_TEXT) + 16
 
 
 class LibraryTreeView(QTreeView):

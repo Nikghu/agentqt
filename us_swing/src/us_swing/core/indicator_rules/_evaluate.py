@@ -14,16 +14,25 @@ import numpy as np
 
 from us_swing.core.indicator_rules._catalogue import Condition, get_spec
 from us_swing.core.indicator_rules._rules import Rule
+from us_swing.core.indicator_rules._sector import SECTOR_BOX, sector_table, sector_value
 from us_swing.core.indicator_rules._ta import BarArrays, FloatArray
 
 
 @dataclass(frozen=True, slots=True)
 class RuleContext:
-    """Cross-symbol data some rules need: RS ranks, market caps and benchmark bars."""
+    """Cross-symbol data some rules need: RS ranks, market caps, benchmark and sector data.
+
+    ``sectors`` maps a stock to its GICS sector; ``sector_closes`` holds RSP and the
+    sector ETF closes by ISO date. ``tables`` keeps each sector rule's values per run.
+    """
 
     rs_ranks: Mapping[str, float] = field(default_factory=dict)
     market_caps: Mapping[str, float] = field(default_factory=dict)
     benchmark: BarArrays | None = None
+    sectors: Mapping[str, str] = field(default_factory=dict)
+    sector_closes: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    tables: dict[tuple[str, tuple[tuple[str, float], ...]], dict[str, float]] = field(
+        default_factory=dict)
 
 
 def evaluate_rule(
@@ -54,6 +63,17 @@ def evaluate_rule(
             return False, None
         billions = cap / 1e9
         return _compare(rule, billions, arrays), billions
+
+    if spec.context == "sector":
+        key = (rule.indicator_id, tuple(sorted(params.items())))
+        if key not in ctx.tables:
+            ctx.tables[key] = sector_table(rule.indicator_id, ctx.sector_closes, params)
+        value = sector_value(ctx.tables[key], ctx.sectors.get(symbol))
+        if value is None:
+            return False, None
+        if rule.indicator_id == SECTOR_BOX:
+            return value == 1.0, value
+        return _compare(rule, value, arrays), value
 
     if spec.compute is None or len(arrays.close) == 0:
         return False, None

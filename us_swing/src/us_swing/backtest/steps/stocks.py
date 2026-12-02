@@ -1,6 +1,6 @@
 """
 Module: MD-BKT-002.010.M07 — backtest/steps/stocks.py
-Parent SRD: SRD-BKT-002.010
+Parent SRD: SRD-BKT-002.010, SRD-BKT-002.104
 
 Step 1 · Stocks: replay a screener preset on each trading day with only the
 1d bars up to that day's close, cache one file per day and join the days into
@@ -10,7 +10,7 @@ previous trading day's close, like the pre-market screener run (SRD-BKT-002.051)
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
@@ -27,6 +27,8 @@ from us_swing.backtest.store import BacktestStore
 from us_swing.core.backtest_bridge import screen_day
 from us_swing.core.dates import show_date
 from us_swing.core.indicator_rules import IndicatorRuleError, rules_from_config
+from us_swing.core.indicator_rules._sector import SECTOR_RULES
+from us_swing.core.stock_context import SECTOR_SYMBOLS
 
 STEP = "stocks"
 STEP_VERSION = 1
@@ -38,6 +40,7 @@ _KEY_FIELDS = ("preset_type", "groups", "screeners", "threshold", "timeframe")
 _DAY_COLUMNS = ["symbol", "passed", "score"]
 _RS_RULE = "rs_index"
 _INDICATOR_SCREENER = "indicator_composite"
+_CONTEXT_SYMBOLS = frozenset({BENCHMARK, *SECTOR_SYMBOLS})
 
 Progress = Callable[[int, int], None]
 Cancel = Callable[[], bool]
@@ -86,6 +89,20 @@ def rules_key(preset_dict: dict[str, Any], symbols: list[str]) -> str:
 
 def needs_benchmark(preset_dict: dict[str, Any]) -> bool:
     """True when an enabled indicator screener has an enabled RS rule (needs SPY)."""
+    return _uses_rule(preset_dict, {_RS_RULE})
+
+
+def needs_sectors(preset_dict: dict[str, Any]) -> bool:
+    """True when an enabled indicator screener has an enabled sector rule (needs RSP, ETFs)."""
+    return _uses_rule(preset_dict, set(SECTOR_RULES))
+
+
+def missing_sector_data(store: BacktestStore) -> list[str]:
+    """RSP and sector ETFs with no saved daily data (SRD-BKT-002.104)."""
+    return [sym for sym in SECTOR_SYMBOLS if store.coverage(sym, "1d") is None]
+
+
+def _uses_rule(preset_dict: dict[str, Any], rule_ids: Collection[str]) -> bool:
     refs: list[dict[str, Any]] = list(preset_dict.get("screeners") or ())
     for group in preset_dict.get("groups") or ():
         refs += group.get("screeners") or ()
@@ -96,7 +113,7 @@ def needs_benchmark(preset_dict: dict[str, Any]) -> bool:
             rules = rules_from_config(ref.get("config") or {})
         except IndicatorRuleError:
             continue
-        if any(r.enabled and r.indicator_id == _RS_RULE for r in rules):
+        if any(r.enabled and r.indicator_id in rule_ids for r in rules):
             return True
     return False
 
@@ -108,11 +125,12 @@ def benchmark_start(store: BacktestStore) -> date | None:
 
 
 def refusals(plan: RunPlan, preset_dict: dict[str, Any],
-             benchmark_from: date | None) -> list[str]:
-    """Return plain messages for plans Step 1 cannot run (SRD-BKT-002.016, .018, .092).
+             benchmark_from: date | None, sector_missing: Sequence[str] = ()) -> list[str]:
+    """Return plain messages for plans Step 1 cannot run (SRD-BKT-002.016, .018, .092, .104).
 
     Args:
         benchmark_from: First saved SPY daily date, or None when SPY is not saved.
+        sector_missing: RSP and sector ETFs with no saved daily data.
     """
     errors: list[str] = []
     if not needs_benchmark(preset_dict):
@@ -123,6 +141,9 @@ def refusals(plan: RunPlan, preset_dict: dict[str, Any],
     elif benchmark_from >= plan.period.start:
         errors.append(f"This screener uses the RS rule, but SPY daily candles start on "
                       f"{show_date(benchmark_from)}. Press Download, or pick a later start date")
+    if sector_missing and needs_sectors(preset_dict):
+        errors.append(f"This screener uses sector rules, which need daily candles for "
+                      f"{', '.join(sector_missing)}. Press Download first")
     if preset_dict.get("timeframe", "1d") != "1d":
         errors.append("Weekly screener presets are not supported in backtest yet")
     if plan.screener.ai_ranking:
@@ -161,20 +182,22 @@ def compute_day(
     symbols: list[str],
     day: date,
     market_caps: dict[str, float],
+    sectors: Mapping[str, str] | None = None,
 ) -> pd.DataFrame:
     """Screen one day with each stock's last ``LOOKBACK_BARS`` bars up to ``day``.
 
-    A stock with no bar on ``day`` is left out; the benchmark is passed as bars only.
+    A stock with no bar on ``day`` is left out; SPY, RSP and the sector ETFs are
+    passed as bars only.
     """
     target = np.datetime64(day, "D")
     window: dict[str, list[Any]] = {}
     for sym, (dates, bars) in history.items():
         end = int(np.searchsorted(dates, target, side="right"))
-        if end == 0 or (sym != BENCHMARK and dates[end - 1] != target):
+        if end == 0 or (sym not in _CONTEXT_SYMBOLS and dates[end - 1] != target):
             continue
         window[sym] = bars[max(0, end - LOOKBACK_BARS):end]
     names = [s for s in symbols if s in window]
-    result = screen_day(preset_dict, names, window, market_caps)
+    result = screen_day(preset_dict, names, window, market_caps, sectors)
     rows = sorted((sym, True, score) for sym, (passed, score) in result.items() if passed)
     return pd.DataFrame(rows, columns=_DAY_COLUMNS).astype(
         {"symbol": str, "passed": bool, "score": float}
@@ -190,10 +213,11 @@ def _init_worker(root: Path, symbols: list[str], start: date, end: date) -> None
 
 
 def _run_day(
-    preset_dict: dict[str, Any], symbols: list[str], day: date, market_caps: dict[str, float]
+    preset_dict: dict[str, Any], symbols: list[str], day: date, market_caps: dict[str, float],
+    sectors: dict[str, str],
 ) -> tuple[date, pd.DataFrame]:
     try:
-        return day, compute_day(_history, preset_dict, symbols, day, market_caps)
+        return day, compute_day(_history, preset_dict, symbols, day, market_caps, sectors)
     except Exception as exc:  # noqa: BLE001 — sent back once as plain text (SRD-BKT-002.019)
         raise RuntimeError(f"{show_date(day)}: {exc}") from None
 
@@ -206,6 +230,7 @@ def run_stocks(
     cache: StepCache,
     market_caps: dict[str, float],
     *,
+    sectors: dict[str, str] | None = None,
     workers: int = 4,
     progress: Progress | None = None,
     cancel: Cancel | None = None,
@@ -224,7 +249,7 @@ def run_stocks(
         StepRefused: weekly preset or AI ranking ticked.
         StepCancelled: ``cancel`` returned true.
     """
-    errors = refusals(plan, preset_dict, benchmark_start(store))
+    errors = refusals(plan, preset_dict, benchmark_start(store), missing_sector_data(store))
     if errors:
         raise StepRefused("; ".join(errors))
     report = progress or (lambda _done, _total: None)
@@ -235,7 +260,9 @@ def run_stocks(
     report(0, len(todo))
     if not todo:
         return key, by_session
-    load_args = (store.root, sorted({*symbols, BENCHMARK}),
+    extra = SECTOR_SYMBOLS if needs_sectors(preset_dict) else ()
+    sectors = sectors or {}
+    load_args = (store.root, sorted({*symbols, BENCHMARK, *extra}),
                  plan.period.start - timedelta(days=WARMUP_DAYS), plan.period.end)
 
     def save(day: date, frame: pd.DataFrame, done: int) -> None:
@@ -247,7 +274,8 @@ def run_stocks(
     if workers == 0:
         history = load_bars(*load_args)
         for done, day in enumerate(todo, start=1):
-            save(day, compute_day(history, preset_dict, symbols, day, market_caps), done)
+            save(day, compute_day(history, preset_dict, symbols, day, market_caps, sectors),
+                 done)
         return key, by_session
 
     pool = ProcessPoolExecutor(
@@ -255,7 +283,8 @@ def run_stocks(
         initializer=_init_worker, initargs=load_args,
     )
     try:
-        futures = [pool.submit(_run_day, preset_dict, symbols, d, market_caps) for d in todo]
+        futures = [pool.submit(_run_day, preset_dict, symbols, d, market_caps, sectors)
+                   for d in todo]
         for done, future in enumerate(as_completed(futures), start=1):
             save(*future.result(), done)
     finally:

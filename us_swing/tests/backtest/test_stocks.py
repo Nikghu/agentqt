@@ -262,7 +262,53 @@ def test_worker_error_is_plain(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(stocks, "_history", {})
 
     with pytest.raises(RuntimeError) as err:
-        stocks._run_day({}, ["AAPL"], date(2025, 3, 3), {})
+        stocks._run_day({}, ["AAPL"], date(2025, 3, 3), {}, {})
 
     assert str(err.value) == "03-03-2025: Data for 'SPY' is missing"
     assert pickle.loads(pickle.dumps(err.value)).args == err.value.args
+
+
+def _sector_preset() -> dict[str, Any]:
+    preset = rsi_preset(0, 100)
+    preset["screeners"][0]["config"]["rules"].append(
+        {"indicator_id": "sector_rank", "condition": "at_most", "value": 1,
+         "params": {"lookback": 5}})
+    return preset
+
+
+def _trend_frame(pct: float, days: int = 60) -> pd.DataFrame:
+    frame = daily_bars("2025-01-01", days, 0)
+    close = [100 * (1 + pct / 100) ** i for i in range(days)]
+    return frame.assign(open=close, high=close, low=close, close=close)
+
+
+def test_sector_rule_replay(tmp_path: Path) -> None:
+    """UT-BKT-002.104.M07.T01: Replay passes only stocks in the top sector, from saved ETF bars."""
+    from us_swing.core.stock_context import SECTOR_SYMBOLS
+
+    st = BacktestStore(tmp_path / "s")
+    for sym in SECTOR_SYMBOLS:
+        st.save(sym, "1d", _trend_frame({"XLK": 2.0, "XLF": -2.0}.get(sym, 0.0)), LATE)
+    for i, sym in enumerate(("AAPL", "JPM")):
+        st.save(sym, "1d", daily_bars("2025-01-01", 60, i + 1), LATE)
+    preset = _sector_preset()
+    history = stocks.load_bars(st.root, ["AAPL", "JPM", *SECTOR_SYMBOLS],
+                               date(2024, 1, 1), date(2025, 12, 31))
+    day = pd.bdate_range("2025-01-01", periods=60)[-1].date()
+
+    frame = stocks.compute_day(history, preset, ["AAPL", "JPM"], day, {},
+                               {"AAPL": "Information Technology", "JPM": "Financials"})
+
+    assert stocks.needs_sectors(preset) and not stocks.needs_sectors(rsi_preset())
+    assert list(frame["symbol"]) == ["AAPL"]
+
+
+def test_sector_rule_refused_without_etf_data(store: BacktestStore) -> None:
+    """UT-BKT-002.104.M07.T02: Sector rules with RSP or an ETF missing stop Step 1 with names."""
+    plan = plan_for(_START, _END, _NAMES)
+
+    errors = stocks.refusals(plan, _sector_preset(), None, stocks.missing_sector_data(store))
+
+    assert errors[0].startswith("This screener uses sector rules, which need daily candles "
+                                "for RSP, XLK")
+    assert stocks.refusals(plan, rsi_preset(), None, ["RSP"]) == []

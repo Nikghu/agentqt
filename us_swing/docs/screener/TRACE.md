@@ -486,6 +486,9 @@ FO-011
 | SRD-015.015 | DD-SCR-015.009.D01 | MD-SCR-015.006.M24 | tests/core/test_indicator_rules_config.py | UT-SCR-015.015.M24.T01–T02 | Implemented |
 | SRD-015.016 | DD-SCR-015.009.D01 | MD-SCR-002.001.M04 | tests/screener/test_indicator_screener.py | UT-SCR-015.016.M04.T01 | Implemented |
 | SRD-015.017 | DD-SCR-015.009.D01 | MD-SCR-002.001.M04 | tests/screener/test_indicator_screener.py | UT-SCR-015.017.M04.T01–T02 | Implemented |
+| SRD-015.020 | None (module header) | MD-SCR-015.020.M43, MD-SCR-015.009.M26, MD-SCR-015.001.M23 | tests/core/test_indicator_sector.py | UT-SCR-015.020.M43.T01, .020.M26.T01–T04 | Implemented (RN-SCR-2.15.0-20261202) |
+| SRD-015.021 | None (module header) | MD-SCR-002.001.M04 | tests/screener/test_indicator_screener.py | UT-SCR-015.021.M04.T01–T02 | Implemented (RN-SCR-2.15.0-20261202) |
+| SRD-015.022 | None (minimal GUI docs) | MD-SCR-015.006.M24, MD-GUI-015.011.M05 | tests/gui/test_indicator_rules_dialog.py | UT-SCR-015.022.M05.T01 | Implemented (RN-SCR-2.15.0-20261202) |
 
 **RN:** RN-SCR-2.2.0-20261022 (all SRD-015.001–.017 rows above, 2026-10-22).
 

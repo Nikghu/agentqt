@@ -55,6 +55,13 @@ class RotationTrail:
     momentum: tuple[float, ...]
 
 
+def quadrant(trend: float, momentum: float) -> str:
+    """Rotation Map box for one point: 100 or more counts as the upper or right side."""
+    if trend >= 100:
+        return "leading" if momentum >= 100 else "weakening"
+    return "improving" if momentum >= 100 else "lagging"
+
+
 def _rolling_mean(values: npt.NDArray[np.float64], window: int) -> npt.NDArray[np.float64]:
     """Mean of each ``window`` values; item ``i`` ends at ``values[i + window - 1]``."""
     return np.asarray(np.convolve(values, np.ones(window) / window, mode="valid"),

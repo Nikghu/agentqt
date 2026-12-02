@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
 )
 
 from us_swing.backtest.service import SavedReport, stocks_text
+from us_swing.backtest.spec import QUADRANTS
 from us_swing.core.dates import DATE_TIME_FMT, show_date
 from us_swing.gui.icons import mark_danger, set_icon
 from us_swing.gui.theme import C
@@ -101,7 +102,7 @@ def plan_sections(saved: SavedReport, screener: str = "") -> list[Section]:
                       ("Screener", "None" if plan.screener.skip else screener or "—"),
                       ("Stocks per day", "All (no screener)" if plan.screener.skip
                        else str(plan.screener.top_n or "All")),
-                      ("Leading sectors", _lead_text(plan))]),
+                      ("Sector filter", _lead_text(plan))]),
         ("STRATEGY", strategies),
         ("MONEY", [("Capital", capital),
                    ("Grow with P&L", "All strategies" if plan.account.grow_with_pnl
@@ -113,11 +114,19 @@ def plan_sections(saved: SavedReport, screener: str = "") -> list[Section]:
 
 
 def _lead_text(plan: RunPlan) -> str:
-    """Leading sectors setting in plain words (SRD-GUI-031.093)."""
+    """Sector filter setting in plain words (SRD-GUI-031.093, .099, .100)."""
     lead = plan.sector_filter
     if not lead.enabled:
         return "Off"
-    return f"Top {lead.top_n} · {lead.range}" + (" · beats RSP" if lead.beat_benchmark else "")
+    if lead.method == "top":
+        return f"Top {lead.top_n} · {lead.range}" + (" · beats RSP" if lead.beat_benchmark
+                                                    else "")
+    return f"Longs: {box_names(lead.longs)} · Shorts: {box_names(lead.shorts)}"
+
+
+def box_names(boxes: Sequence[str]) -> str:
+    """Rotation Map boxes as title words in map order, e.g. ``Leading, Improving``."""
+    return ", ".join(q.title() for q in QUADRANTS if q in boxes) or "none"
 
 
 def _short_stocks(plan: RunPlan) -> str:
