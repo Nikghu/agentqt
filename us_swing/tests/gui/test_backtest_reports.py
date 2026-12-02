@@ -230,3 +230,17 @@ def test_details_show_grow_with_pnl() -> None:
 
     assert ("Grow with P&L", "Each strategy's own setting") in off_rows
     assert ("Grow with P&L", "All strategies") in on_rows
+
+
+def test_details_show_top_sectors() -> None:
+    """UT-GUI-031.100.M09.T01: Report details show a Top sectors setting the old way."""
+    from dataclasses import replace
+
+    from us_swing.backtest.spec import SectorFilterSpec
+
+    rep = saved_report()
+    top = replace(rep.plan, sector_filter=SectorFilterSpec(True, method="top", range="3M"))
+
+    rows = dict(plan_sections(SavedReport(rep.run, top, 0, 0.0, 0.0, 0.0)))["UNIVERSE"]
+
+    assert ("Sector filter", "Top 3 · 3M · beats RSP") in rows

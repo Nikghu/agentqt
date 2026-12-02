@@ -170,3 +170,24 @@ def test_grow_with_pnl_tick(qtbot: Any) -> None:
 
     assert plan.account.grow_with_pnl and other._grow.isChecked()
     assert " growing · " in builder.summaries()["account"]
+
+
+def test_top_sectors_tab(qtbot: Any) -> None:
+    """UT-GUI-031.100.M02.T01: The Top sectors tab shows its fields and puts them in the plan."""
+    builder = _builder(qtbot)
+    builder._lead.setChecked(True)
+    assert builder._lead_stack.currentIndex() == 0
+
+    builder._lead_how.buttons[1].click()
+    builder._lead_top.setValue(3)
+    builder._lead_range.setCurrentIndex(builder._lead_range.findData("3M"))
+    plan = builder.plan()
+    other = _builder(qtbot)
+    other.load_plan(plan)
+
+    assert builder._lead_stack.currentIndex() == 1
+    assert (plan.sector_filter.method, plan.sector_filter.top_n,
+            plan.sector_filter.range) == ("top", 3, "3M")
+    assert other.plan().sector_filter == plan.sector_filter
+    assert other._lead_stack.currentIndex() == 1
+    assert builder.summaries()["stocks"].endswith(" · top 3 sectors")

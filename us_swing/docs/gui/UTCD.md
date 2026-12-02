@@ -1,7 +1,7 @@
 # Unit Test Case Document â€” GUI Module (GUI)
 
 **Document ID:** UTCD-GUI
-**Version:** 1.63.1
+**Version:** 1.64.0
 **Traces To:** MD-GUI v1.7.0
 **Status:** Draft
 **Last Updated:** 2026-12-01
@@ -9,6 +9,7 @@
 
 > UT-GUI-031.089.M07.T01–T03 added; UT-GUI-031.088.M07.T01–T02 replaced by them — trade list Entry and Exit rows.
 > UT-GUI-031.088.M07.T01–T02 added — trade list days and capital columns.
+> v1.64.0: UT-GUI-031.100.M02.T01 and UT-GUI-031.100.M09.T01 added; .093.M04.T01 chip text "Sector not picked".
 > v1.63.1: UT-GUI-031.087.M02.T01 expects From = first saved day.
 > v1.63.0: UT-GUI-031.098.M02.T01 and UT-GUI-031.099.M09.T01 added; .092.M02.T01 and .093.M09.T01 retired; .093.M04.T01 chip names updated.
 > v1.62.4: UT-GUI-015.003.M04.T04 added — an in-use indicator name stops before the "in use" tag (ISS-GUI-0026).
@@ -1110,7 +1111,7 @@ Test files:
 | UT-GUI-031.090.M07.T01 | MD-GUI-031.053.M07 | Positive | Idle capital shaded red | 3 trades, $100 start; then no start | only the two $100 rows red ($80 = 80% plain); no shade without start | Pass |
 | UT-GUI-031.095.M07.T01 | MD-GUI-031.053.M07 | Positive | Cumulative P&L, % and Sector | 3 trades +30, −2, 0; capital 1000; AAPL sector known | Exit rows $30.00, $28.00, $28.00 and +3.00%, +2.80%; Entry rows empty; green; Sector name or Unknown | Pass |
 | UT-GUI-031.091.M04.T01 | MD-GUI-031.040.M04 | Positive | Not in index yet chip | 2 entries, 3 skips before Added date | chip "Not in index yet 3"; "2 of 5 entry signals were taken" | Pass |
-| UT-GUI-031.093.M04.T01 | MD-GUI-031.040.M04 | Positive | Sector chips | 4 long, 2 short skips | "Sector box not picked (long) 4", "(short) 2" | Pass |
+| UT-GUI-031.093.M04.T01 | MD-GUI-031.040.M04 | Positive | Sector chips | 4 long, 2 short skips | "Sector not picked (long) 4", "(short) 2" | Pass |
 | UT-GUI-031.094.M04.T01 | MD-GUI-031.040.M04 | Positive | Same stocks and Edge rows | winning and losing report | Same stocks return 1.2%; Edge 0.8% green, −5.2% red | Pass |
 | UT-GUI-031.053.M03.T01 | MD-GUI-031.003.M03 | Positive | Trade list opens day | click trade #2 | Inspector tab; day 2026-03-03; chart on MSFT | Pass |
 | UT-GUI-031.054.M08.T01 | MD-GUI-031.054.M08 | Positive | Screener use | 3 sessions, one with no picks | traded / not traded per day; facts line | Pass |
@@ -1169,6 +1170,8 @@ Test files:
 | UT-GUI-031.092.M02.T01 | MD-GUI-031.002.M02 | Positive | Leading sectors card | tick, Top 2, 3 months | greyed while off; plan and load_plan keep it; header "· leading 2 (3M)" | Retired (UT-GUI-031.098.M02.T01) |
 | UT-GUI-031.098.M02.T01 | MD-GUI-031.002.M02 | Positive | Sector box grid | tick on; untick long Improving and short Weakening | greyed while off; plan longs Leading, shorts Lagging; round trip; "· sector filter" | Pass |
 | UT-GUI-031.099.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show boxes | plan off; longs Improving + Leading | "Off"; "Longs: Leading, Improving · Shorts: none" | Pass |
+| UT-GUI-031.100.M02.T01 | MD-GUI-031.002.M02 | Positive | Top sectors tab | tick on; click Top sectors; Top 3, 3 months | page switches; plan top 3 3M; round trip opens Top sectors; "· top 3 sectors" | Pass |
+| UT-GUI-031.100.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show Top sectors | Top sectors 3M | "Top 3 · 3M · beats RSP" | Pass |
 | UT-GUI-031.097.M02.T01 | MD-GUI-031.002.M02 | Positive | Grow with P&L tick | default; tick; load_plan | off; plan on, kept, summary says growing | Pass |
 | UT-GUI-031.097.M09.T01 | MD-GUI-031.055.M09 | Positive | Details show Grow with P&L | plan off; plan on | Each strategy's own setting; All strategies | Pass |
 | UT-GUI-013.025.M01.T01 | MD-GUI-013.001.M01 | Positive | Strategy Grow with P&L tick | new; edit ticked; save | off; on; saved on | Pass |

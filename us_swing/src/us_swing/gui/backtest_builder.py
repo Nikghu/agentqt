@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QSpinBox,
+    QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -39,6 +40,7 @@ from us_swing.backtest.spec import (
     AccountSpec,
     CostSpec,
     QUADRANTS,
+    SECTOR_METHODS,
     Period,
     RunPlan,
     ScreenerSpec,
@@ -156,6 +158,13 @@ def _page(*cards: QFrame) -> QWidget:
     return page
 
 
+def _lead_summary(lead: SectorFilterSpec) -> str:
+    """Sector filter part of the Stocks line, empty while off."""
+    if not lead.enabled:
+        return ""
+    return f" · top {lead.top_n} sectors" if lead.method == "top" else " · sector filter"
+
+
 def _show_row(field: QWidget, shown: bool) -> None:
     field.setVisible(shown)
     label = field.property("row_label")
@@ -234,9 +243,25 @@ class BacktestBuilder(QWidget):
         self._slippage.setSuffix(" bps")
         self._slippage.setValue(5)
         self._slippage.setFixedWidth(_FIELD_W)
-        self._lead = QCheckBox("Only trade in the sector boxes ticked below")
+        self._lead = QCheckBox("Only trade in the sectors picked below")
+        self._lead_how = ChipGroup([("Map boxes", "boxes"), ("Top sectors", "top")])
+        self._lead_how.setFixedWidth(260)
         self._lead_boxes: dict[tuple[str, str], QCheckBox] = {}
         self._lead_grid = self._build_lead_grid()
+        self._lead_top = QSpinBox()
+        self._lead_top.setRange(1, 11)
+        self._lead_top.setValue(SectorFilterSpec().top_n)
+        self._lead_top.setFixedWidth(_FIELD_W)
+        self._lead_range = QComboBox()
+        for text, value in (("1 week", "1W"), ("1 month", "1M"), ("3 months", "3M")):
+            self._lead_range.addItem(text, value)
+        self._lead_range.setCurrentIndex(self._lead_range.findData(SectorFilterSpec().range))
+        self._lead_range.setFixedWidth(_FIELD_W)
+        self._lead_beat = QCheckBox("Must beat RSP (longs) / trail RSP (shorts)")
+        self._lead_beat.setChecked(True)
+        self._lead_stack = QStackedWidget()
+        self._lead_stack.addWidget(self._lead_grid)
+        self._lead_stack.addWidget(self._build_lead_top())
         self.pages = self._build_pages()
 
         for edit in (self._name, self._names_edit, self._add, self._remove):
@@ -257,6 +282,10 @@ class BacktestBuilder(QWidget):
         self._lead.toggled.connect(self._on_lead)
         for box in self._lead_boxes.values():
             box.toggled.connect(self.changed)
+        self._lead_how.changed.connect(self._on_lead)
+        self._lead_top.valueChanged.connect(self.changed)
+        self._lead_range.currentIndexChanged.connect(self.changed)
+        self._lead_beat.toggled.connect(self.changed)
         self._grow.toggled.connect(self.changed)
         self._on_mode()
         self._on_lead()
@@ -275,11 +304,11 @@ class BacktestBuilder(QWidget):
                       ("Names", self._names_edit)]),
                 card("Adjust the list", "Optional names to add or leave out, comma separated.",
                      [("Add stocks", self._add), ("Remove stocks", self._remove)]),
-                card("Sector filter", "Each day, every sector sits in one Rotation Map box "
-                     "against RSP. A trade enters only if its sector's box is ticked for its "
-                     "side; each strategy's Direction sets long or short. Open trades are "
-                     "not affected.",
-                     [(None, self._lead), (None, self._lead_grid)]),
+                card("Sector filter", "A trade enters only if its sector is picked for its "
+                     "side; each strategy's Direction sets long or short. Map boxes uses each "
+                     "sector's Rotation Map box; Top sectors ranks sectors against RSP over a "
+                     "period. Open trades are not affected.",
+                     [(None, self._lead), (None, self._lead_how), (None, self._lead_stack)]),
             ),
             "screener": _page(
                 card("Preset", "The screener that makes each day's stock list.",
@@ -493,13 +522,33 @@ class BacktestBuilder(QWidget):
                 self._lead_boxes[(side, box)] = check
                 grid.addWidget(check, row, col, Qt.AlignmentFlag.AlignHCenter)
         grid.setColumnStretch(len(QUADRANTS) + 1, 1)
+        grid.setRowStretch(3, 1)
         return grid_w
+
+    def _build_lead_top(self) -> QWidget:
+        """Top N, period and RSP rule for the Top sectors tab (SRD-GUI-031.100)."""
+        page = QWidget()
+        grid = QGridLayout(page)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(8)
+        grid.setColumnMinimumWidth(0, _LABEL_W)
+        grid.setColumnStretch(1, 1)
+        for row, (label, field) in enumerate((("Top sectors", self._lead_top),
+                                              ("Period", self._lead_range),
+                                              ("", self._lead_beat))):
+            grid.addWidget(_key_label(label), row, 0)
+            grid.addWidget(field, row, 1, Qt.AlignmentFlag.AlignLeft)
+        return page
 
     def _picked(self, side: str) -> tuple[str, ...]:
         return tuple(b for b in QUADRANTS if self._lead_boxes[(side, b)].isChecked())
 
     def _on_lead(self) -> None:
-        self._lead_grid.setEnabled(self._lead.isChecked())
+        on = self._lead.isChecked()
+        self._lead_how.setEnabled(on)
+        self._lead_stack.setEnabled(on)
+        self._lead_stack.setCurrentIndex(1 if self._lead_how.value == "top" else 0)
         self.changed.emit()
 
     def summaries(self) -> dict[str, str]:
@@ -510,7 +559,7 @@ class BacktestBuilder(QWidget):
                   "names": ", ".join(uni.names[:4]) or "No names"}.get(uni.mode, "S&P 500")
         return {
             "run": f"{plan.name} · {show_date(plan.period.start)} → {show_date(plan.period.end)}",
-            "stocks": stocks + (" · sector filter" if plan.sector_filter.enabled else ""),
+            "stocks": stocks + _lead_summary(plan.sector_filter),
             "screener": _NO_SCREENER_TEXT if scr.skip else (
                 f"{self._preset.currentText() or 'No preset'} · "
                 f"{'saved lists' if scr.recorded else 'replay'} · {scr.top_n or 'All'} a day"),
@@ -555,6 +604,11 @@ class BacktestBuilder(QWidget):
         self._lead.setChecked(lead.enabled)
         for (side, box), check in self._lead_boxes.items():
             check.setChecked(box in (lead.longs if side == "longs" else lead.shorts))
+        if lead.method in SECTOR_METHODS:
+            self._lead_how.buttons[SECTOR_METHODS.index(lead.method)].setChecked(True)
+        self._lead_top.setValue(lead.top_n)
+        self._lead_range.setCurrentIndex(max(self._lead_range.findData(lead.range), 0))
+        self._lead_beat.setChecked(lead.beat_benchmark)
         self.blockSignals(False)
         self._on_mode()
         self._on_lead()
@@ -589,5 +643,8 @@ class BacktestBuilder(QWidget):
             sector_filter=SectorFilterSpec(
                 enabled=self._lead.isChecked(),
                 longs=self._picked("longs"), shorts=self._picked("shorts"),
+                method=self._lead_how.value or "boxes", top_n=self._lead_top.value(),
+                range=str(self._lead_range.currentData()),
+                beat_benchmark=self._lead_beat.isChecked(),
             ),
         )

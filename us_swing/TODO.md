@@ -292,4 +292,5 @@ Short, living task list. Keep each description ≤ 50 words; cite module + prior
 | T281 | MCP — User check: in Claude Code with the us_swing MCP server, create a test screener (saves at once), then change it (Yes/No popup shows; No saves nothing). | `mcp/preset_tools.py` | Medium | Open |
 | T282 | BKT/GUI — User check: backtest setup → Stocks → Sector filter shows the box grid; run WTrend_DTrigger Short with shorts in Lagging + Weakening and compare with filter off. | `backtest/steps/sectors.py` | Medium | Open |
 | T283 | GUI — User check: new backtest setup → Period → From shows the first saved Backtest Data day (e.g. 01-01-2019). | `gui/backtest_builder.py` | Low | Open |
+| T284 | BKT/GUI — User check: Sector filter → Top sectors tab; open Bast (shows Top 3 · 3M · beats RSP) and re-run it; result should match the old +93.4% for the same dates. | `backtest/steps/sectors.py` | Medium | Open |
 | T267 | Tests — Fix 6 old failing tests: `test_manual_picks.py` (4) and `test_preset.py` T17/T18 (2); they fail on main too. | `tests/gui/`, `tests/screener/` | Low | Open |

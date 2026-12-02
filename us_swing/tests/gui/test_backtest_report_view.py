@@ -283,7 +283,7 @@ def test_not_in_index_yet_chip(view: ReportView) -> None:
 
 
 def test_sector_chips(view: ReportView) -> None:
-    """UT-GUI-031.093.M04.T01: Sector skips show as "Sector box not picked" chips per side."""
+    """UT-GUI-031.093.M04.T01: Sector skips show as "Sector not picked" chips per side."""
     from dataclasses import replace
 
     rep = replace(_report(), skips=pd.DataFrame(
@@ -292,8 +292,8 @@ def test_sector_chips(view: ReportView) -> None:
 
     texts = [w.text() for i in range(view.signals.count())
              if (w := view.signals.itemAt(i).widget()) is not None]
-    assert {"Sector box not picked (long) <b>4</b>",
-            "Sector box not picked (short) <b>2</b>"} <= set(texts)
+    assert {"Sector not picked (long) <b>4</b>",
+            "Sector not picked (short) <b>2</b>"} <= set(texts)
 
 
 def test_same_stocks_and_edge_rows(view: ReportView) -> None:

@@ -114,10 +114,13 @@ def plan_sections(saved: SavedReport, screener: str = "") -> list[Section]:
 
 
 def _lead_text(plan: RunPlan) -> str:
-    """Sector filter setting in plain words (SRD-GUI-031.093, SRD-GUI-031.099)."""
+    """Sector filter setting in plain words (SRD-GUI-031.093, .099, .100)."""
     lead = plan.sector_filter
     if not lead.enabled:
         return "Off"
+    if lead.method == "top":
+        return f"Top {lead.top_n} · {lead.range}" + (" · beats RSP" if lead.beat_benchmark
+                                                    else "")
     return f"Longs: {box_names(lead.longs)} · Shorts: {box_names(lead.shorts)}"
 
 

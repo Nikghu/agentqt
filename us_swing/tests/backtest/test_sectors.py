@@ -98,3 +98,34 @@ def test_same_box_as_dashboard_map() -> None:
         only = SectorFilterSpec(True, longs=(in_map[sym],), shorts=())
         gate = sectors.sector_gates(closes, [_DAYS[-1]], only)[_DAYS[-1]]
         assert sectors.ETF_TO_GICS[sym] in gate.longs
+
+
+def _steady(moves: dict[str, float]) -> dict[str, pd.Series]:
+    """RSP flat; each ETF moves ``moves[sym]`` % a day."""
+    return _closes({sym: [100 * (1 + pct / 100) ** i for i in range(len(_DAYS))]
+                    for sym, pct in moves.items()})
+
+
+def test_top_sectors_rank_against_rsp() -> None:
+    """UT-BKT-002.103.M16.T01: Top sectors opens the top N for longs and bottom N for shorts."""
+    closes = _steady({"XLK": 2, "XLF": 1, "XLE": -2, "XLU": -1})
+    spec = SectorFilterSpec(True, method="top", top_n=2, range="1W")
+
+    gate = sectors.sector_gates(closes, [_DAYS[-1]], spec)[_DAYS[-1]]
+
+    assert gate.longs == {"Information Technology", "Financials"}
+    assert gate.shorts == {"Energy", "Utilities"}
+
+
+def test_top_sectors_must_beat_rsp() -> None:
+    """UT-BKT-002.103.M16.T02: Must beat RSP keeps longs above RSP and shorts below it."""
+    closes = _steady({"XLK": 2, "XLE": -2})
+    on = SectorFilterSpec(True, method="top", top_n=3, range="1W", beat_benchmark=True)
+    off = SectorFilterSpec(True, method="top", top_n=3, range="1W", beat_benchmark=False)
+
+    gate_on = sectors.sector_gates(closes, [_DAYS[-1]], on)[_DAYS[-1]]
+    gate_off = sectors.sector_gates(closes, [_DAYS[-1]], off)[_DAYS[-1]]
+
+    assert (gate_on.longs, gate_on.shorts) == ({"Information Technology"}, {"Energy"})
+    assert len(gate_off.longs) == 3 and "Information Technology" in gate_off.longs
+    assert sectors.sector_gates(closes, [_DAYS[3]], on) == {}

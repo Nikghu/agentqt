@@ -2,6 +2,16 @@
 
 ---
 
+## [20261202] BKT + GUI — Sector filter tabs: Map boxes / Top sectors
+
+- Type: Feature
+- FO(s): FO-BKT-002, FO-GUI-031
+- RN: RN-BKT-1.23.0-20261202, RN-GUI-2.16.0-20261202
+- Artifacts updated: SRD-BKT-002.103, SRD-GUI-031.100, UTCD, TRACE, Code (backtest/spec.py, steps/sectors.py, gui/backtest_builder.py, backtest_reports.py, backtest_report_view.py), Tests, RN, TODO T284
+- User: map boxes gave +69.9% vs +93.4% for old Top 3 · 3M (Bast); wanted the old setup back in a second tab
+
+---
+
 ## [20261202] GUI — Backtest From date starts at first saved day
 
 - Type: Enhancement

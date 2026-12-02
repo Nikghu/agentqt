@@ -7,6 +7,7 @@
 **Last Updated:** 2026-11-02
 **Project:** US Swing Trading System
 
+> v1.19.0: UT-BKT-002.103.M16.T01–T02 and UT-BKT-002.103.M01.T01 added; .102.M01.T01 no longer checks old plans.
 > v1.16.0: UT-BKT-002.101.M16.T01–T03 and UT-BKT-002.102.M01.T01 added; .093.M16.T02 and .094.M01.T01 retired (Top N rule replaced).
 > v1.18.0: UT-BKT-001.021.M03.T01, .M04.T01 and UT-BKT-002.100.M07.T01–T02 added — no wrong floors; SPY start check (ISS-BKT-0006).
 > v1.17.0: UT-BKT-001.020.M04.T01–T02 and .M02.T01 added — IBKR first trade date (ISS-BKT-0005).
@@ -234,7 +235,10 @@
 | UT-BKT-002.101.M16.T01 | MD-BKT-002.093.M16 | Positive | Boxes open sectors | XLK, XLU, XLF, XLE in the 4 boxes; default ticks | longs Tech + Utilities, shorts Energy + Financials | Pass |
 | UT-BKT-002.101.M16.T02 | MD-BKT-002.093.M16 | Negative | Side with no boxes | shorts none | no short sectors | Pass |
 | UT-BKT-002.101.M16.T03 | MD-BKT-002.093.M16 | Positive | Same box as Dashboard map | same closes through `rotation_trails` | 4 boxes match; all ticked opens 11 | Pass |
-| UT-BKT-002.102.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | boxes round trip; old Top N plan; no box; unknown box | equal; defaults; 2 plain errors | Pass |
+| UT-BKT-002.102.M01.T01 | MD-BKT-002.001.M01 | Positive | Plan setting | boxes round trip; no box; unknown box | equal; 2 plain errors | Pass |
+| UT-BKT-002.103.M16.T01 | MD-BKT-002.093.M16 | Positive | Top sectors ranking | XLK +2, XLF +1, XLE −2, XLU −1 a day; Top 2, 1W | longs Tech + Financials; shorts Energy + Utilities | Pass |
+| UT-BKT-002.103.M16.T02 | MD-BKT-002.093.M16 | Positive | Must beat RSP | XLK +2, XLE −2; on and off; day 4 | on: Tech / Energy only; off: 3 longs; too little history: no gate | Pass |
+| UT-BKT-002.103.M01.T01 | MD-BKT-002.001.M01 | Positive | Top sectors in plan | round trip; old Top 3 3M plan; Top 0, 2Y | equal; loads as Top sectors 3, 3M; 2 plain errors | Pass |
 | UT-BKT-002.039.M04.T01 | MD-BKT-002.007.M04 | Positive | Variant rows saved | one variant result | rows in variants, trades, day_log, money_daily | Pass |
 | UT-BKT-002.051.M07.T01 | MD-BKT-002.010.M07 | Positive | Sessions use the previous close | 5 sessions from Mon 2025-03-03 | each session maps to the trading day before; first maps to Fri 02-28; no list from the last close | Pass |
 | UT-BKT-002.051.M12.T01 | MD-BKT-002.030.M12 | Edge | First session trades its own list | list for session D1, days D1 and D2 | D1 has the stock; D2 has none | Pass |
